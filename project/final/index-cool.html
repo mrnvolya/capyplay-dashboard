@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CapyPlay — Dashboard (Cool base)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Single source of truth: every colour / space / radius / shadow / motion value comes from here -->
+<link rel="stylesheet" href="../tokens/design-tokens-cool.css" />
+<!-- preload mascot swap frames so the first celebrate crossfade doesn't flicker -->
+<link rel="preload" as="image" href="../assets/mascot/capy-happy.png" />
+<link rel="preload" as="image" href="../assets/mascot/capy-calm.png" />
+<!-- NOTE: ../assets/mascot/capy-calm.png is the mission empty-state mascot (wired later) -->
+<style>
+/* ============================================================
+   CapyPlay dashboard — full desktop (1440px).
+   Golden Classic direction. Tokens only; no hardcoded colours.
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-family-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  background-image: var(--gradient-page);
+  background-repeat: no-repeat; background-attachment: fixed;
+  min-height: 100vh; line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased; font-feature-settings: var(--font-feature-numeric);
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(120% 100% at 50% 30%, transparent 55%, var(--color-bg-sunken) 100%); }
+
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+/* Shared lit-card surface + top rim light */
+.card { position: relative; background: var(--gradient-surface-card); border: 1px solid var(--color-border); box-shadow: var(--shadow-card); }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, var(--color-border-rim), transparent 42%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+
+/* Minted currency tokens (dimensional coins / gem) */
+.coin { position: relative; border-radius: 50%; display: grid; place-items: center; color: var(--color-gold-ink); font-weight: var(--font-weight-bold); background: var(--gradient-gold-mint); box-shadow: inset 0 3px 4px color-mix(in oklch, var(--color-highlight) 50%, transparent), inset 0 0 0 2px var(--color-gold-bright), 0 8px 16px -6px var(--color-bg-sunken); text-shadow: 0 1px 0 var(--color-gold-highlight); }
+.coin::after { content: ""; position: absolute; top: 16%; left: 22%; width: 32%; height: 20%; border-radius: 50%; transform: rotate(-22deg); background: radial-gradient(closest-side, var(--color-gold-highlight), transparent); }
+.coin--sc { color: var(--color-emerald-ink); background: var(--gradient-emerald-mint); box-shadow: inset 0 3px 4px color-mix(in oklch, var(--color-highlight) 45%, transparent), inset 0 0 0 2px var(--color-emerald-bright), 0 8px 16px -6px var(--color-bg-sunken); text-shadow: 0 1px 0 var(--color-emerald-bright); }
+.coin--gems { border-radius: var(--radius-sm); transform: rotate(45deg); color: var(--color-gem-highlight); background: var(--gradient-gem-mint); box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--color-gem-highlight) 60%, transparent), inset 0 3px 6px color-mix(in oklch, var(--color-highlight) 40%, transparent), 0 8px 18px -6px var(--color-gem-deep); }
+.coin--gems::after { display: none; }
+.coin--gems > * { transform: rotate(-45deg); }
+
+/* Buttons */
+.btn { font-family: inherit; cursor: pointer; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); white-space: nowrap; transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), filter var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out); }
+.btn svg { width: 18px; height: 18px; }
+.btn:active { transform: translateY(0) scale(0.97); }
+.btn--gold { color: var(--color-gold-ink); background: var(--gradient-gold-cta); font-weight: var(--font-weight-bold); box-shadow: var(--glow-cta), var(--highlight-inset-top); }
+.btn--gold:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 14px 30px -6px var(--color-gold-halo), var(--highlight-inset-top); }
+.btn--ghost { --a: var(--color-gold); color: var(--a); background: color-mix(in oklch, var(--a) 13%, transparent); border: 1px solid color-mix(in oklch, var(--a) 42%, transparent); }
+.btn--ghost:hover { background: color-mix(in oklch, var(--a) 22%, transparent); border-color: color-mix(in oklch, var(--a) 68%, transparent); box-shadow: 0 0 20px -8px var(--a); }
+.btn--ghost.is-sc { --a: var(--color-sc); }
+.btn--ghost.is-gems { --a: var(--color-gems); }
+.btn--subtle { color: var(--color-text-primary); background: var(--color-surface-3); border: 1px solid var(--color-border); }
+.btn--subtle:hover { border-color: color-mix(in oklch, var(--color-gold) 40%, var(--color-border)); box-shadow: var(--glow-gold-soft); transform: translateY(-2px); }
+.btn:disabled, .btn[aria-disabled="true"] { cursor: default; color: var(--color-text-muted); background: var(--color-disabled); border: 1px solid var(--color-border-soft); box-shadow: none; filter: none; transform: none; }
+
+/* Progress track */
+.track { position: relative; height: 12px; border-radius: var(--radius-pill); background: var(--color-track); box-shadow: var(--shadow-inset); overflow: hidden; }
+.track__fill { position: absolute; inset: 0; border-radius: var(--radius-pill); background: var(--gradient-gold-fill); box-shadow: 0 0 14px -2px var(--color-gold-halo); }
+.track__fill.is-emerald { background: var(--gradient-emerald-fill); box-shadow: 0 0 14px -2px var(--color-emerald-halo); }
+
+/* Eyebrows / labels */
+.zone-label { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-3); }
+.eyebrow { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-muted); }
+.rail-title { font-size: var(--font-size-h2); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-heading); margin-top: 5px; }
+.rail-sub { font-size: var(--font-size-caption); color: var(--color-text-secondary); margin-top: 6px; }
+
+/* ============================================================ APP SHELL */
+.app { position: relative; z-index: 1; max-width: var(--layout-page-w); margin: 0 auto; }
+
+/* TOP BAR */
+.topbar { position: sticky; top: 0; z-index: 50; height: var(--layout-topbar-h); display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-5); background: color-mix(in oklch, var(--color-surface-1) 88%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-border); }
+.logo { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--font-weight-bold); font-size: var(--font-size-h2); letter-spacing: var(--tracking-heading); color: var(--color-text-primary); text-decoration: none; }
+.logo .coin { width: 32px; height: 32px; font-size: var(--font-size-body); }
+.logo b { color: var(--color-gold); }
+.mini-balances { display: flex; align-items: center; gap: var(--space-2); margin-left: var(--space-4); }
+.mini { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 34px; padding: 0 var(--space-3) 0 var(--space-1); border-radius: var(--radius-pill); background: var(--color-surface-2); border: 1px solid var(--color-border-soft); font-variant-numeric: tabular-nums; transition: border-color var(--duration-base) var(--ease-out); }
+.mini:hover { border-color: color-mix(in oklch, var(--color-gold) 35%, var(--color-border)); }
+.mini .coin { width: 24px; height: 24px; font-size: 0.7rem; }
+.mini__val { font-weight: var(--font-weight-bold); font-size: var(--font-size-caption); }
+.mini__lbl { font-size: var(--font-size-micro); color: var(--color-text-muted); }
+.topbar__right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.icon-btn { position: relative; width: 44px; height: 44px; border-radius: var(--radius-pill); display: grid; place-items: center; cursor: pointer; color: var(--color-text-secondary); background: var(--color-surface-2); border: 1px solid var(--color-border-soft); transition: color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.icon-btn:hover { color: var(--color-gold); border-color: color-mix(in oklch, var(--color-gold) 40%, var(--color-border)); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn svg { width: 20px; height: 20px; }
+.badge-count { position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 0.62rem; font-weight: var(--font-weight-bold); color: var(--color-danger-ink); background: var(--color-danger); border: 2px solid var(--color-surface-1); }
+.avatar-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; border: 0; background: none; padding: 0; transition: transform var(--duration-fast) var(--ease-out); }
+.avatar-btn:hover { transform: translateY(-1px); }
+.avatar { border-radius: 50%; display: grid; place-items: center; font-weight: var(--font-weight-bold); color: var(--color-gold-ink); background: var(--gradient-gold-mint); box-shadow: inset 0 3px 4px color-mix(in oklch, var(--color-highlight) 50%, transparent), inset 0 0 0 3px color-mix(in oklch, var(--color-gold-bright) 45%, transparent), 0 8px 20px -8px var(--color-bg-sunken), 0 0 24px -8px var(--color-gold-halo); text-shadow: 0 1px 0 var(--color-gold-highlight); }
+.avatar--sm { width: 34px; height: 34px; font-size: var(--font-size-caption); }
+
+/* SHELL */
+.shell { display: grid; grid-template-columns: var(--layout-sidebar-w) 1fr; }
+.sidebar { position: sticky; top: var(--layout-topbar-h); align-self: start; height: calc(100vh - var(--layout-topbar-h)); display: flex; flex-direction: column; padding: var(--space-5) var(--space-4); border-right: 1px solid var(--color-border); background: color-mix(in oklch, var(--color-surface-1) 45%, transparent); }
+.nav { display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.nav a { display: flex; align-items: center; gap: var(--space-3); min-height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-md); text-decoration: none; color: var(--color-text-secondary); font-weight: var(--font-weight-medium); transition: color var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out); }
+.nav a svg { width: 20px; height: 20px; flex: none; }
+.nav a:hover { color: var(--color-text-primary); background: var(--color-surface-2); }
+.nav a[aria-current="page"] { color: var(--color-gold); background: color-mix(in oklch, var(--color-gold) 14%, transparent); box-shadow: inset 3px 0 0 var(--color-gold); }
+.rg { margin-top: auto; padding: var(--space-4) var(--space-3) 0; border-top: 1px solid var(--color-border-soft); }
+.rg__time { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-caption); color: var(--color-text-secondary); }
+.rg__time svg { width: 15px; height: 15px; color: var(--color-emerald); }
+.rg__link { display: inline-block; margin-top: var(--space-2); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-gold); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color var(--duration-base) var(--ease-out); }
+.rg__link:hover { border-bottom-color: var(--color-gold); }
+
+/* MAIN */
+.main { padding: var(--space-5) var(--space-6) var(--space-7); display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+
+/* ============================================================ ZONE 1 · HERO */
+.hero { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4h); border-radius: var(--radius-xl); overflow: hidden; }
+.hero::after { content: ""; position: absolute; top: -50%; left: -4%; width: 340px; height: 340px; background: radial-gradient(circle, var(--color-gold-halo), transparent 68%); opacity: 0.45; pointer-events: none; }
+.hero > * { position: relative; z-index: 1; }
+.hero .avatar { width: 64px; height: 64px; font-size: var(--font-size-h1); flex: none; }
+.hero-body { flex: 1; min-width: 0; }
+.greeting { font-size: var(--font-size-h1); font-weight: var(--font-weight-regular); letter-spacing: var(--tracking-heading); color: var(--color-text-secondary); }
+.greeting b { font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.hero-namerow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-2); }
+.badge { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 13px; border-radius: var(--radius-pill); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); }
+.badge svg { width: 15px; height: 15px; }
+.badge--vip { color: var(--color-gold-ink); background: var(--gradient-gold-fill); box-shadow: var(--highlight-inset-top); }
+.badge--verified { color: var(--color-emerald-bright); background: color-mix(in oklch, var(--color-emerald) 14%, transparent); border: 1px solid color-mix(in oklch, var(--color-emerald) 40%, transparent); }
+.level-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: 6px; }
+.level-tag { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.level-xp { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.level-bar { position: relative; height: 14px; }
+.level-bar .track { height: 100%; }
+.level-bar .track__fill { width: 68%; }
+.level-bar .track__fill::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--color-highlight) 35%, transparent), transparent); background-size: 38% 100%; background-repeat: no-repeat; animation: sheen 3.6s var(--ease-out) infinite; }
+@keyframes sheen { 0% { background-position: -40% 0; } 55%,100% { background-position: 150% 0; } }
+
+/* right-side capy companion + speech bubble */
+.hero-capy { flex: none; display: flex; align-items: center; gap: var(--space-3); }
+.speech { position: relative; max-width: 132px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bubble); color: var(--color-bg-sunken); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); line-height: var(--line-height-ui); box-shadow: 0 10px 22px -10px var(--color-bg-sunken); }
+.speech::after { content: ""; position: absolute; right: -7px; top: 50%; transform: translateY(-50%); border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 8px solid var(--color-bubble); }
+/* real mascot slot — no frame, just a warm radial glow; character stands at the bottom */
+.mascot-slot { position: relative; width: 84px; height: 102px; flex: none; }
+.mascot-slot::before { content: ""; position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: 92px; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, var(--color-gold-halo), transparent 72%); opacity: 0.5; z-index: 0; pointer-events: none; }
+.mascot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; z-index: 1; transform-origin: 50% 100%; animation: breathe 3.5s ease-in-out infinite alternate; transition: opacity var(--duration-base) var(--ease-out); }
+.mascot--happy { opacity: 0; }
+.mascot-slot.is-celebrate .mascot--default { opacity: 0; }
+.mascot-slot.is-celebrate .mascot--happy { opacity: 1; }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.015); } }
+
+/* real coin / gem / chest icon images (transparent PNGs) */
+.mini-icon { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.bal-icon { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.day-icon { width: 100%; height: 100%; object-fit: contain; }
+.chest-img { width: 100%; height: 100%; object-fit: contain; }
+.redeem-id { display: flex; align-items: center; gap: var(--space-3); }
+.redeem-icon { width: 44px; height: 44px; object-fit: contain; flex: none; }
+
+/* ============================================================ ZONE 2 · BALANCES */
+.balances { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.bal { --a: var(--color-gold); --a-halo: var(--color-gold-halo); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4h); border-radius: var(--radius-lg); transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out); }
+.bal.is-gc   { background: linear-gradient(0deg, var(--color-tint-gc), var(--color-tint-gc)), var(--gradient-surface-card); }
+.bal.is-sc   { --a: var(--color-sc);  --a-halo: var(--color-emerald-halo); background: linear-gradient(0deg, var(--color-tint-sc), var(--color-tint-sc)), var(--gradient-surface-card); }
+.bal.is-gems { --a: var(--color-gems);--a-halo: var(--color-gem-halo); background: linear-gradient(0deg, var(--color-tint-gems), var(--color-tint-gems)), var(--gradient-surface-card); }
+.bal:hover { transform: translateY(-6px); border-color: color-mix(in oklch, var(--a) 48%, var(--color-border)); box-shadow: var(--shadow-lift), 0 0 34px -14px var(--a-halo); }
+.bal-head { display: flex; align-items: center; gap: var(--space-4); }
+.bal-head .coin { width: 56px; height: 56px; font-size: 1.35rem; flex: none; }
+.bal-name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+.bal-sub { font-size: var(--font-size-caption); color: var(--color-text-muted); margin-top: 2px; }
+.tag-cash { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); color: var(--color-emerald-bright); padding: 2px 8px; border-radius: var(--radius-pill); background: color-mix(in oklch, var(--color-emerald) 14%, transparent); border: 1px solid color-mix(in oklch, var(--color-emerald) 34%, transparent); }
+.bal-amount { font-size: var(--font-size-display); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-display); line-height: var(--line-height-display); }
+.bal-amount .unit { font-size: 1rem; font-weight: var(--font-weight-semibold); color: var(--a); margin-left: 5px; }
+.bal.is-gc .bal-amount { background: var(--gradient-number-gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: var(--filter-number-emboss); }
+.bal-cta { margin-top: auto; }
+
+/* ============================================================ ZONE 3 · CLAIM */
+.claim-row { display: grid; grid-template-columns: 1fr 300px; gap: var(--space-4); align-items: stretch; }
+.panel { border-radius: var(--radius-lg); padding: var(--space-4h); display: flex; flex-direction: column; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
+.panel-title { font-size: var(--font-size-h2); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-heading); }
+.panel-sub { font-size: var(--font-size-caption); color: var(--color-text-secondary); margin-top: 4px; }
+.streak { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-gold); padding: 6px 13px; border-radius: var(--radius-pill); background: color-mix(in oklch, var(--color-gold) 12%, transparent); border: 1px solid color-mix(in oklch, var(--color-gold) 34%, transparent); white-space: nowrap; }
+
+.days { display: grid; grid-template-columns: repeat(2, 1fr) 1.7fr repeat(3, 1fr) 1.72fr; gap: var(--space-3); flex: 1; align-items: center; }
+.day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 150px; padding: var(--space-4) var(--space-2); border-radius: var(--radius-md); background: var(--gradient-surface-slot); border: 1px solid var(--color-border-soft); text-align: center; }
+.day-num { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.day-reward { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); white-space: nowrap; }
+.day-status { font-size: var(--font-size-micro); font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
+.day-chip { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--color-gold-ink); font-weight: var(--font-weight-bold); background: var(--gradient-gold-mint); box-shadow: inset 0 2px 3px color-mix(in oklch, var(--color-highlight) 50%, transparent), 0 4px 10px -4px var(--color-bg-sunken); }
+.day-chip svg { width: 22px; height: 22px; }
+
+.day--claimed { background: linear-gradient(180deg, var(--color-surface-1), var(--color-bg)); }
+.day--claimed .day-chip { background: var(--color-surface-3); color: var(--color-emerald-bright); box-shadow: var(--shadow-inset); }
+.day--claimed .day-reward { color: var(--color-text-muted); }
+
+/* TODAY — restored a1 treatment: bigger tile, dimensional coin, glow border, big juicy CTA. */
+.day--today { min-height: 182px; gap: 11px; background: var(--gradient-claimable-slot); border: 1px solid var(--color-gold); box-shadow: var(--glow-claimable), var(--shadow-lift); transform: translateY(-6px); z-index: 2; padding: var(--space-4) var(--space-3); }
+.day--today::before { content: ""; position: absolute; inset: -18px; border-radius: var(--radius-lg); z-index: -1; background: radial-gradient(circle at 50% 45%, var(--color-gold-halo), transparent 70%); animation: bloom 2.6s var(--ease-out) infinite; }
+@keyframes bloom { 0%,100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 0.95; transform: scale(1.05); } }
+.day--today .day-num { color: var(--color-gold-highlight); }
+.day--today .day-reward { color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+.day--today .day-chip { width: 58px; height: 58px; background: none; box-shadow: none; }
+.day--today .day-chip::after { display: none; }
+.day--today .btn { width: 100%; min-height: 46px; font-size: var(--font-size-body); margin-top: 2px; }
+/* celebrate-capy ANCHOR (hidden; the celebration capy renders here on claim) */
+.capy-celebrate-anchor { position: absolute; left: 50%; top: -36px; transform: translateX(-50%); width: 64px; height: 64px; display: none; }
+
+.day--upcoming .day-num, .day--upcoming .day-reward { color: var(--color-text-muted); }
+.day--upcoming .day-chip { background: linear-gradient(180deg, var(--color-surface-3), var(--color-surface-2)); color: var(--color-text-muted); box-shadow: var(--highlight-inset-top); }
+
+.day--treasure { min-height: 172px; gap: 7px; background: var(--gradient-treasure); border: 1px solid color-mix(in oklch, var(--color-gem) 55%, transparent); box-shadow: 0 0 34px -10px var(--color-gem-halo), var(--shadow-lift); overflow: hidden; }
+.day--treasure::before { content: ""; position: absolute; top: -40%; left: -40%; width: 60%; height: 180%; background: linear-gradient(100deg, transparent, color-mix(in oklch, var(--color-highlight) 14%, transparent), transparent); transform: skewX(-16deg); animation: swipe 5s var(--ease-out) infinite; }
+@keyframes swipe { 0% { left: -60%; } 40%,100% { left: 130%; } }
+.treasure-tag { display: inline-flex; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 0.62rem; font-weight: var(--font-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold-ink); background: var(--gradient-gold-fill); box-shadow: var(--highlight-inset-top); }
+.chest { position: relative; width: 78px; height: 78px; display: grid; place-items: center; filter: drop-shadow(0 6px 12px var(--color-bg-sunken)); }
+.chest::after { content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 44px; height: 28px; border-radius: 50%; background: radial-gradient(circle, var(--color-gold-halo), transparent 70%); animation: bloom 3s var(--ease-out) infinite; }
+.day--treasure .day-num { color: var(--color-gem-highlight); }
+.day--treasure .day-reward { color: var(--color-gold-bright); }
+.day--treasure .day-sub { font-size: var(--font-size-micro); color: var(--color-gem-soft); }
+.lock { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklch, var(--color-gem-deep) 60%, transparent); color: var(--color-gem-highlight); }
+.lock svg { width: 12px; height: 12px; }
+
+/* Free spins */
+.spins { display: flex; flex-direction: column; gap: var(--space-4); }
+.spins-top { display: flex; align-items: center; gap: var(--space-3); }
+.spins-icon { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: var(--color-gold); background: color-mix(in oklch, var(--color-gold) 12%, transparent); border: 1px solid color-mix(in oklch, var(--color-gold) 34%, transparent); box-shadow: var(--glow-gold-soft); }
+.spins-icon svg { width: 25px; height: 25px; }
+.spins-count { font-size: var(--font-size-h1); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-display); line-height: 1; }
+.spins-count .unit { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-left: 5px; }
+.spins-label { font-size: var(--font-size-caption); color: var(--color-text-secondary); }
+/* countdown is the hero — the timer block grows to fill, no empty middle */
+.spins-timer { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--color-track); border: 1px solid var(--color-border-soft); box-shadow: var(--shadow-inset); }
+.spins-eyebrow { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-muted); }
+.timer-clock { font-size: var(--font-size-display); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; color: var(--color-gold); letter-spacing: var(--tracking-display); line-height: 1; }
+.timer-seg { color: var(--color-gold-deep); }
+
+/* ============================================================ ZONE 4 · MISSIONS band (full-width 2x2) */
+.missions-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--space-4); }
+.mission { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: var(--space-4); padding: var(--space-4h); border-radius: var(--radius-lg); transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out); }
+.mission:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: color-mix(in oklch, var(--color-gold) 34%, var(--color-border)); }
+.mission-ic { width: 52px; height: 52px; border-radius: var(--radius-md); display: grid; place-items: center; color: var(--color-gold); background: color-mix(in oklch, var(--color-gold) 12%, transparent); border: 1px solid color-mix(in oklch, var(--color-gold) 30%, transparent); }
+.mission-ic svg { width: 24px; height: 24px; }
+.mission-body { min-width: 0; }
+.mission-title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.mission-progress { display: flex; align-items: center; gap: var(--space-3); margin-top: 10px; }
+.mission-progress .track { flex: 1; height: 8px; max-width: 240px; }
+.mission-count { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mission-state { margin-top: 10px; }
+.status-ready { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-gold); }
+.status-done { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-emerald-bright); }
+.status-done svg { width: 16px; height: 16px; }
+.reward-box { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.reward-eyebrow { font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-muted); }
+.reward-val { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-body); font-weight: var(--font-weight-bold); white-space: nowrap; }
+.reward-val .coin { width: 20px; height: 20px; font-size: 0.6rem; }
+.reward-row { display: flex; align-items: center; gap: var(--space-4); }
+.reward-row .btn { min-height: 44px; padding: 0 var(--space-4); font-size: var(--font-size-caption); }
+.mission--done .mission-ic { color: var(--color-emerald-bright); background: color-mix(in oklch, var(--color-emerald) 12%, transparent); border-color: color-mix(in oklch, var(--color-emerald) 34%, transparent); }
+.btn--claim-pulse { color: var(--color-gold-ink); background: var(--gradient-gold-cta); font-weight: var(--font-weight-bold); box-shadow: var(--glow-cta); animation: pulse 2s var(--ease-out) infinite; }
+.btn--claim-pulse:hover { transform: translateY(-2px); filter: brightness(1.06); }
+@keyframes pulse { 0%,100% { box-shadow: 0 8px 22px -6px var(--color-gold-halo), 0 0 0 0 var(--color-gold-halo); } 50% { box-shadow: 0 8px 22px -6px var(--color-gold-halo), 0 0 0 8px transparent; } }
+
+/* ============================================================ ZONE 5 · WHEEL + REDEEM band (~55/45) */
+.band2 { display: grid; grid-template-columns: 1.22fr 1fr; gap: var(--space-4); align-items: stretch; }
+.rail-card { border-radius: var(--radius-lg); padding: var(--space-4h); }
+.rail-card .btn { width: 100%; }
+.wheel-promo { position: relative; overflow: visible; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-4); }
+.wheel-promo-text { display: flex; flex-direction: column; align-items: flex-start; }
+.wheel-promo-text .rail-title { margin-top: 5px; }
+.wheel-promo-text .btn { width: auto; margin-top: var(--space-4); }
+.wheel-promo-text .rail-sub { max-width: 22ch; }
+.wheel-note { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); color: var(--color-gold); margin-top: var(--space-2); }
+.wheel { position: relative; width: 200px; height: 200px; flex: none; margin: 0; }
+.wheel__disc { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient( var(--color-gold) 0deg 45deg, var(--color-surface-3) 45deg 90deg, var(--color-gold-deep) 90deg 135deg, var(--color-surface-3) 135deg 180deg, var(--color-gem) 180deg 225deg, var(--color-surface-3) 225deg 270deg, var(--color-gold) 270deg 315deg, var(--color-surface-3) 315deg 360deg ); box-shadow: inset 0 0 0 6px var(--color-surface-1), inset 0 0 0 8px var(--color-gold-halo), 0 12px 30px -10px var(--color-bg-sunken), 0 0 30px -8px var(--color-gold-halo); }
+.wheel__hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--color-gold-ink); font-weight: var(--font-weight-bold); font-size: var(--font-size-caption); background: var(--gradient-gold-mint); box-shadow: inset 0 2px 3px color-mix(in oklch, var(--color-highlight) 50%, transparent), 0 4px 10px -4px var(--color-bg-sunken); }
+.wheel__pin { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid var(--color-gold-bright); filter: drop-shadow(0 2px 3px var(--color-bg-sunken)); z-index: 2; }
+
+/* redeem */
+.redeem-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.status-badge { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: 0.62rem; font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; padding: 5px 10px; border-radius: var(--radius-pill); }
+.status-badge svg { width: 12px; height: 12px; }
+.status-badge.is-eligible { color: var(--color-emerald-bright); background: color-mix(in oklch, var(--color-emerald) 12%, transparent); border: 1px solid color-mix(in oklch, var(--color-emerald) 45%, transparent); }
+/* unverified state: .status-badge.is-verify { color: var(--color-gold); background: color-mix(in oklch, var(--color-gold) 12%, transparent); border: 1px solid color-mix(in oklch, var(--color-gold) 45%, transparent); } → label "Verify to redeem" */
+.redeem-figure { font-size: var(--font-size-h1); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-display); line-height: 1; }
+.redeem-figure .unit { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-left: 4px; }
+.redeem-wells { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-4) 0 var(--space-3); }
+.well2 { display: flex; flex-direction: column; gap: 6px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-2); box-shadow: var(--shadow-inset); }
+.w-label { font-size: var(--font-size-micro); color: var(--color-text-muted); }
+.w-val { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.w-val.ok { color: var(--color-emerald-bright); }
+.w-val.muted { color: var(--color-text-muted); }
+.redeem-progress { height: 8px; }
+.redeem-cap { font-size: var(--font-size-caption); color: var(--color-text-secondary); margin-top: 8px; }
+.redeem-min { font-size: var(--font-size-micro); color: var(--color-text-muted); margin: var(--space-2) 0 var(--space-4); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <a class="logo" href="#" aria-label="CapyPlay home"><span class="coin" aria-hidden="true">C</span> Capy<b>Play</b></a>
+    <div class="mini-balances" aria-label="Your balances">
+      <span class="mini"><img class="mini-icon" src="../assets/icons/coin-gc.png" alt="Gold Coins" width="20" height="20" /><span><span class="mini__val">2,450,000</span> <span class="mini__lbl">GC</span></span></span>
+      <span class="mini"><img class="mini-icon" src="../assets/icons/coin-sc.png" alt="Sweep Coins" width="20" height="20" /><span><span class="mini__val">42.50</span> <span class="mini__lbl">SC</span></span></span>
+      <span class="mini"><img class="mini-icon" src="../assets/icons/gem.png" alt="Sweep Gems" width="20" height="20" /><span><span class="mini__val">12</span> <span class="mini__lbl">Gems</span></span></span>
+    </div>
+    <div class="topbar__right">
+      <button class="btn btn--gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Get Coins</button>
+      <button class="icon-btn" aria-label="Notifications, 3 unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-count" aria-hidden="true">3</span></button>
+      <button class="avatar-btn" aria-label="Account menu"><span class="avatar avatar--sm" aria-hidden="true">PM</span></button>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- ================= SIDEBAR ================= -->
+    <nav class="sidebar" aria-label="Primary">
+      <ul class="nav">
+        <li><a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> Home</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15.5 12h.01M18 13.5h.01"/></svg> Games</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 22V7M12 7S9 2 6 4s0 3 6 3M12 7s3-5 6-3-0 3-6 3"/></svg> Promotions</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4.5 3L12 5l4.5 6L21 8l-2 10H5L3 8Z"/></svg> VIP</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .7-1 1.7M12 17h.01"/></svg> Redeem</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4M12 16h.01"/></svg> Support</a></li>
+      </ul>
+      <div class="rg">
+        <p class="rg__time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Playing for 42 min</p>
+        <a class="rg__link" href="#">Set limits</a>
+      </div>
+    </nav>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+      <!-- ZONE 1 · HERO -->
+      <section aria-label="Your profile">
+        <header class="hero card">
+          <span class="avatar" aria-hidden="true">PM</span>
+          <div class="hero-body">
+            <div class="hero-namerow">
+              <h1 class="greeting">Welcome back, <b>playa_mike</b></h1>
+              <span class="badge badge--vip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5 5.6.5-4.2 3.7 1.3 5.5L12 19l-5.1 2.7 1.3-5.5L4 12.5l5.6-.5L12 2z"/></svg> Gold VIP</span>
+              <span class="badge badge--verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Verified</span>
+            </div>
+            <div class="level-row">
+              <span class="level-tag">Level 24</span>
+              <span class="level-xp">6,800 / 10,000 XP</span>
+            </div>
+            <div class="level-bar">
+              <div class="track" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Level 24 progress, 6,800 of 10,000 XP"><div class="track__fill"></div></div>
+            </div>
+          </div>
+          <div class="hero-capy">
+            <div class="speech" id="capySpeech">Only 3,200 XP to Level 25!</div>
+            <div class="mascot-slot" id="mascotSlot">
+              <img class="mascot mascot--default" src="../assets/mascot/capy-default.png" alt="Capy the capybara mascot" width="84" height="102" />
+              <img class="mascot mascot--happy" src="../assets/mascot/capy-happy.png" alt="" aria-hidden="true" width="84" height="102" />
+            </div>
+          </div>
+        </header>
+      </section>
+
+      <!-- ZONE 2 · BALANCES -->
+      <section aria-label="Balances">
+        <p class="zone-label">Your balances</p>
+        <div class="balances">
+          <article class="bal is-gc card">
+            <div class="bal-head"><img class="bal-icon" src="../assets/icons/coin-gc.png" alt="Gold Coins" width="48" height="48" /><div><div class="bal-name">Gold Coins</div><div class="bal-sub">Play for fun</div></div></div>
+            <div class="bal-amount">2,450,000</div>
+            <button class="btn btn--ghost bal-cta">Get more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </article>
+          <article class="bal is-sc card">
+            <div class="bal-head"><img class="bal-icon" src="../assets/icons/coin-sc.png" alt="Sweep Coins" width="48" height="48" /><div><div class="bal-name">Sweep Coins <span class="tag-cash">Cash value</span></div><div class="bal-sub">28.00 redeemable · 14.50 locked</div></div></div>
+            <div class="bal-amount">42.50<span class="unit">SC</span></div>
+            <button class="btn btn--ghost is-sc bal-cta">Redeem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </article>
+          <article class="bal is-gems card">
+            <div class="bal-head"><img class="bal-icon" src="../assets/icons/gem.png" alt="Sweep Gems" width="48" height="48" /><div><div class="bal-name">Sweep Gems</div><div class="bal-sub">Premium currency</div></div></div>
+            <div class="bal-amount">12<span class="unit">Gems</span></div>
+            <button class="btn btn--ghost is-gems bal-cta">Open shop <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ZONE 3 · CLAIM -->
+      <section aria-label="Daily rewards">
+        <p class="zone-label">Claim today</p>
+        <div class="claim-row">
+          <div class="panel card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Daily Login Bonus</h2>
+                <p class="panel-sub">Come back every day to grow your reward.</p>
+              </div>
+              <span class="streak">🔥 3 day streak</span>
+            </div>
+            <div class="days">
+              <div class="day day--claimed"><span class="day-num">Day 1</span><div class="day-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div><span class="day-reward">5,000 GC</span><span class="day-status">Claimed</span></div>
+              <div class="day day--claimed"><span class="day-num">Day 2</span><div class="day-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div><span class="day-reward">7,500 GC</span><span class="day-status">Claimed</span></div>
+
+              <div class="day day--today" id="today">
+                <div class="capy-celebrate-anchor" data-capy="celebrate" aria-hidden="true"></div>
+                <span class="day-num">Day 3</span>
+                <div class="day-chip"><img class="day-icon" src="../assets/icons/coin-gc.png" alt="Gold Coins" width="58" height="58" loading="lazy" /></div>
+                <span class="day-reward">10,000 GC + 1 SC</span>
+                <button class="btn btn--gold" id="claimBtn">Claim now</button>
+              </div>
+
+              <div class="day day--upcoming"><span class="day-num">Day 4</span><div class="day-chip">?</div><span class="day-reward">15,000 GC</span></div>
+              <div class="day day--upcoming"><span class="day-num">Day 5</span><div class="day-chip">?</div><span class="day-reward">20,000 GC</span></div>
+              <div class="day day--upcoming"><span class="day-num">Day 6</span><div class="day-chip">?</div><span class="day-reward">2 SC</span></div>
+
+              <div class="day day--treasure">
+                <span class="lock" aria-label="Unlocks on day 7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                <span class="treasure-tag">Grand Prize</span>
+                <div class="chest">
+                  <img class="chest-img" src="../assets/icons/chest-jackpot.png" alt="Jackpot treasure chest" width="78" height="78" loading="lazy" />
+                </div>
+                <span class="day-num">Day 7</span>
+                <span class="day-reward">Mega Jackpot</span>
+                <span class="day-sub">3 Gems + 50 SC</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel spins card">
+            <div class="spins-top">
+              <span class="spins-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg></span>
+              <div><div class="spins-count">15<span class="unit">free spins</span></div><div class="spins-label">Ready to play now</div></div>
+            </div>
+            <div class="spins-timer">
+              <span class="spins-eyebrow">Next 15 spins unlock in</span>
+              <div class="timer-clock"><span id="hh">08</span><span class="timer-seg">:</span><span id="mm">04</span><span class="timer-seg">:</span><span id="ss">35</span></div>
+            </div>
+            <button class="btn btn--gold">Play free spins</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONE 4 · MISSIONS (full-width 2x2) -->
+      <section aria-label="Missions">
+        <p class="zone-label">Missions</p>
+        <div class="missions-grid">
+
+          <article class="mission card">
+            <span class="mission-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 11v2M6 12h2M15.5 12h.01M18 13.5h.01"/></svg></span>
+            <div class="mission-body">
+              <div class="mission-title">Play 5 games</div>
+              <div class="mission-progress"><div class="track" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="5" aria-label="3 of 5 games played"><div class="track__fill" style="width:60%"></div></div><span class="mission-count">3 / 5</span></div>
+            </div>
+            <div class="reward-box"><span class="reward-eyebrow">Reward</span><span class="reward-val"><span class="coin" aria-hidden="true">G</span> 5,000</span></div>
+          </article>
+
+          <article class="mission card">
+            <span class="mission-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></span>
+            <div class="mission-body">
+              <div class="mission-title">Spin the Lucky Wheel 5 times</div>
+              <div class="mission-progress"><div class="track" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="5" aria-label="1 of 5 spins"><div class="track__fill" style="width:20%"></div></div><span class="mission-count">1 / 5</span></div>
+            </div>
+            <div class="reward-box"><span class="reward-eyebrow">Reward</span><span class="reward-val"><span class="coin coin--sc" aria-hidden="true">S</span> 2 SC</span></div>
+          </article>
+
+          <article class="mission card">
+            <span class="mission-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 22V7M12 7S9 3 6.5 4.2 6 7 12 7m0 0s3-4 5.5-2.8S18 7 12 7"/></svg></span>
+            <div class="mission-body">
+              <div class="mission-title">Claim your Daily Bonus</div>
+              <div class="mission-state"><span class="status-ready">Ready to claim</span></div>
+            </div>
+            <div class="reward-row"><div class="reward-box"><span class="reward-eyebrow">Reward</span><span class="reward-val"><span class="coin coin--gems" aria-hidden="true"><span>◆</span></span> 1 Gem</span></div><button class="btn btn--claim-pulse">Claim</button></div>
+          </article>
+
+          <article class="mission mission--done card">
+            <span class="mission-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="mission-body">
+              <div class="mission-title">Verify your account</div>
+              <div class="mission-state"><span class="status-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Completed</span></div>
+            </div>
+            <div class="reward-box"><span class="reward-eyebrow">Reward</span><span class="reward-val"><span class="coin" aria-hidden="true">G</span> 10,000</span></div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ZONE 5 · WHEEL + REDEEM -->
+      <section aria-label="Play and redeem">
+        <p class="zone-label">Play &amp; redeem</p>
+        <div class="band2">
+
+          <div class="rail-card card wheel-promo">
+            <div class="wheel-promo-text">
+              <p class="eyebrow">Free daily chance</p>
+              <h3 class="rail-title">Lucky Wheel</h3>
+              <p class="rail-sub">Spin for coins, gems, and surprise boosters.</p>
+              <button class="btn btn--gold">Spin now</button>
+              <p class="wheel-note">1 free spin available</p>
+            </div>
+            <div class="wheel" aria-hidden="true">
+              <div class="wheel__pin"></div>
+              <div class="wheel__disc"></div>
+              <div class="wheel__hub">SPIN</div>
+            </div>
+          </div>
+
+          <div class="rail-card card">
+            <div class="redeem-top">
+              <div class="redeem-id"><img class="redeem-icon" src="../assets/icons/coin-sc.png" alt="Sweep Coins" width="44" height="44" loading="lazy" /><div><p class="eyebrow">Sweep Coins</p><h3 class="rail-title">Redeem balance</h3></div></div>
+              <span class="status-badge is-eligible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Eligible</span>
+            </div>
+            <div class="redeem-figure">42.50 <span class="unit">SC total</span></div>
+            <div class="redeem-wells">
+              <div class="well2"><span class="w-label">Available to redeem</span><span class="w-val ok">28.00 SC</span></div>
+              <div class="well2"><span class="w-label">Locked (playthrough)</span><span class="w-val muted">14.50 SC</span></div>
+            </div>
+            <div class="track redeem-progress" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100" aria-label="66% of balance is redeemable"><div class="track__fill is-emerald" style="width:66%"></div></div>
+            <p class="redeem-cap">66% of balance is redeemable</p>
+            <p class="redeem-min">Minimum 25.00 SC to redeem · verified account</p>
+            <button class="btn btn--gold">Redeem 28.00 SC</button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var hh=document.getElementById('hh'),mm=document.getElementById('mm'),ss=document.getElementById('ss');
+    var remaining=(8*3600)+(4*60)+35;
+    function pad(n){return n<10?'0'+n:''+n;}
+    function tick(){ if(remaining<=0)remaining=0; hh.textContent=pad(Math.floor(remaining/3600)); mm.textContent=pad(Math.floor((remaining%3600)/60)); ss.textContent=pad(remaining%60); if(remaining>0)remaining--; }
+    tick(); setInterval(tick,1000);
+  })();
+  (function () {
+    var btn=document.getElementById('claimBtn'),slot=document.getElementById('today');
+    var mascot=document.getElementById('mascotSlot'),speech=document.getElementById('capySpeech');
+    if(!btn)return;
+    btn.addEventListener('click',function(){
+      // complete the day-3 tile: claimed state (check, dimmed, CTA gone)
+      slot.classList.remove('day--today'); slot.classList.add('day--claimed');
+      slot.querySelector('.day-chip').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+      var r=slot.querySelector('.day-reward'); if(r){var s=document.createElement('span');s.className='day-status';s.textContent='Claimed';r.after(s);}
+      btn.remove();
+      // celebrate: crossfade hero mascot to happy + swap bubble text for ~2.5s, then restore
+      if(mascot&&speech){
+        var original=speech.textContent;
+        mascot.classList.add('is-celebrate');
+        speech.textContent='Nice! +10,000 GC!';
+        setTimeout(function(){ mascot.classList.remove('is-celebrate'); speech.textContent=original; },2500);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

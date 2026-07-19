@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Golden Warm — Casino Dashboard Exploration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   GOLDEN WARM — golden-hour lounge. Cozy, inviting, celebratory.
+   80 warm espresso / 15 honey-gold / 5 purple.  Warm secondary
+   spectrum: terracotta / amber / honey.
+   ============================================================ */
+:root {
+  /* ---- Base · warm espresso / brown-graphite (late-afternoon light) ---- */
+  --bg:          oklch(0.178 0.026 52);
+  --bg-deep:     oklch(0.138 0.022 48);
+  --surface:     oklch(0.248 0.030 54);
+  --surface-top: oklch(0.300 0.035 60);
+  --well:        oklch(0.205 0.026 50);
+  --slot:        oklch(0.268 0.030 55);
+  --slot-top:    oklch(0.318 0.034 60);
+  --raise:       oklch(0.350 0.035 60);
+  --line:        oklch(0.47 0.040 64 / 0.5);
+  --line-top:    oklch(0.68 0.050 74 / 0.55);
+  --line-soft:   oklch(0.46 0.030 62 / 0.26);
+
+  /* ---- Ambient warmth ---- */
+  --air-honey:   oklch(0.52 0.115 74 / 0.55);
+  --air-amber:   oklch(0.46 0.105 58 / 0.38);
+  --air-terra:   oklch(0.50 0.130 40 / 0.22);
+  --air-purple:  oklch(0.42 0.11 300 / 0.14);
+
+  /* ---- Text (warm) ---- */
+  --ink:         oklch(0.975 0.012 80);
+  --ink-muted:   oklch(0.83 0.020 76);
+  --ink-dim:     oklch(0.725 0.024 72);
+
+  /* ---- Honey-gold · primary + win color ---- */
+  --gold:        oklch(0.82 0.155 82);
+  --gold-bright: oklch(0.91 0.145 88);
+  --gold-hi:     oklch(0.98 0.06 92);
+  --gold-deep:   oklch(0.62 0.13 62);
+  --gold-shadow: oklch(0.44 0.10 52);
+  --gold-ink:    oklch(0.26 0.07 55);
+  --gold-halo:   oklch(0.82 0.17 80 / 0.55);
+
+  /* ---- Warm secondary spectrum ---- */
+  --terra:       oklch(0.68 0.15 42);
+  --terra-deep:  oklch(0.52 0.13 40);
+  --honey:       oklch(0.81 0.14 74);
+  --amber:       oklch(0.76 0.15 66);
+
+  /* ---- Emerald · Sweep Coins (cash value) ---- */
+  --emerald:       oklch(0.80 0.13 168);
+  --emerald-bright:oklch(0.90 0.10 172);
+  --emerald-deep:  oklch(0.52 0.10 165);
+  --emerald-ink:   oklch(0.23 0.05 168);
+  --emerald-halo:  oklch(0.80 0.13 168 / 0.42);
+
+  /* ---- Purple · 5% — Sweep Gems + Day-7 treasure ONLY ---- */
+  --gem:         oklch(0.68 0.16 302);
+  --gem-bright:  oklch(0.80 0.15 306);
+  --gem-hi:      oklch(0.92 0.08 308);
+  --gem-deep:    oklch(0.44 0.15 298);
+  --gem-halo:    oklch(0.68 0.18 302 / 0.5);
+
+  /* ---- Radius · soft, large, friendly ---- */
+  --r-sm:12px; --r-md:18px; --r-lg:28px; --r-xl:36px; --r-pill:999px;
+
+  /* ---- Spacing · generous ---- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:44px; --s-8:64px;
+
+  /* ---- Elevation (warm-tinted) ---- */
+  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.05) inset,
+                 0 3px 8px oklch(0.08 0.03 45 / 0.5),
+                 0 24px 50px -24px oklch(0.05 0.02 40 / 0.9);
+  --shadow-lift: 0 1px 0 oklch(1 0 0 / 0.08) inset,
+                 0 8px 18px oklch(0.08 0.03 45 / 0.5),
+                 0 40px 68px -28px oklch(0.04 0.02 40 / 0.95);
+
+  /* ---- Motion · bouncy / characterful ---- */
+  --dur-fast:  150ms;
+  --dur:       260ms;
+  --dur-slow:  520ms;
+  --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);   /* overshoot */
+}
+
+/* ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink); min-height: 100vh; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(150% 66% at 50% -24%, var(--air-honey) 0%, transparent 54%),
+    radial-gradient(58% 48% at 12% 88%, var(--air-terra) 0%, transparent 64%),
+    radial-gradient(50% 44% at 92% 78%, var(--air-amber) 0%, transparent 62%),
+    radial-gradient(44% 40% at 88% 18%, var(--air-purple) 0%, transparent 60%);
+  background-repeat: no-repeat; background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 26%, transparent 52%, var(--bg-deep) 100%);
+}
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 1200px; margin: 0 auto;
+  padding: var(--s-8) var(--s-7);
+  display: flex; flex-direction: column; gap: var(--s-7);
+}
+
+.zone-label {
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--honey); margin-bottom: var(--s-4); display: flex; align-items: center; gap: 9px;
+}
+.zone-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: var(--r-sm); }
+
+/* lit warm card + top rim light */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 66%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: linear-gradient(180deg, var(--line-top), transparent 44%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+}
+
+/* reusable minted-token edge (reeded rim) */
+.mint {
+  position: relative; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 28%, var(--gold-hi) 0%, var(--gold-bright) 24%, var(--gold) 50%, var(--gold-deep) 82%, var(--gold-shadow) 100%);
+  box-shadow:
+    inset 0 3px 4px oklch(1 0 0 / 0.6),
+    inset 0 -6px 11px oklch(0.4 0.09 52 / 0.55),
+    inset 0 0 0 3px oklch(0.92 0.11 88 / 0.4),
+    0 9px 20px -7px oklch(0.06 0.02 45 / 0.85);
+  color: var(--gold-ink); font-weight: 700;
+  text-shadow: 0 1px 0 oklch(1 0 0 / 0.4), 0 -1px 1px oklch(0.35 0.08 52 / 0.5);
+}
+.mint::before {   /* clean minted rim behind the face */
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; z-index: -1;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+}
+.mint::after {    /* specular */
+  content: ""; position: absolute; top: 14%; left: 22%; width: 34%; height: 20%;
+  border-radius: 50%; transform: rotate(-22deg);
+  background: radial-gradient(closest-side, oklch(1 0 0 / 0.75), transparent);
+}
+
+/* ============================================================
+   ZONE 1 — Profile hero (greeting + capy nook companion)
+   ============================================================ */
+.hero {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-6);
+  padding: var(--s-6) var(--s-7); border-radius: var(--r-xl); overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute; top: -50%; left: 40%; width: 60%; height: 220%;
+  background: radial-gradient(circle, var(--air-honey), transparent 66%); opacity: 0.5; pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+
+.avatar { width: 96px; height: 96px; font-size: 1.85rem; letter-spacing: -0.01em;
+  box-shadow: inset 0 3px 4px oklch(1 0 0 / 0.6), inset 0 -6px 11px oklch(0.4 0.09 52 / 0.55),
+              inset 0 0 0 3px oklch(0.9 0.12 88 / 0.45), 0 10px 26px -8px oklch(0.06 0.02 45 / 0.9), 0 0 30px -6px var(--gold-halo); }
+
+.hero-body { min-width: 0; }
+.greeting { font-size: 0.92rem; font-weight: 600; color: var(--honey); margin-bottom: 3px; }
+.hero-top { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-4); }
+.username {
+    /* soft, warm, characterful display — lounge voice */
+  font-optical-sizing: auto; font-size: 2.15rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink);
+}
+
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px;
+  border-radius: var(--r-pill); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.badge svg { width: 15px; height: 15px; }
+.badge--vip { color: var(--gold-ink);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold) 55%, var(--gold-deep));
+  box-shadow: 0 4px 12px -4px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.55); }
+.badge--verified { color: var(--emerald-bright);
+  background: oklch(0.80 0.13 168 / 0.14); border: 1px solid oklch(0.80 0.13 168 / 0.4); }
+
+.level-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); margin-bottom: 10px; }
+.level-tag { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.level-tag span { color: var(--gold); }
+.level-next { font-size: 0.85rem; color: var(--ink-muted); }
+
+/* chunky, soft progress pill */
+.progress {
+  position: relative; height: 18px; border-radius: var(--r-pill);
+  background: linear-gradient(180deg, oklch(0.20 0.02 50), oklch(0.27 0.025 54));
+  box-shadow: inset 0 2px 5px oklch(0.06 0.02 42 / 0.8), inset 0 -1px 0 oklch(1 0 0 / 0.05);
+  overflow: hidden;
+}
+.progress-fill {
+  position: absolute; inset: 0; width: 68%; border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold) 50%, var(--amber) 100%);
+  box-shadow: 0 0 18px -1px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.55);
+}
+.progress-fill::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.42), transparent);
+  background-size: 36% 100%; background-repeat: no-repeat; animation: sheen 3.8s var(--ease) infinite;
+}
+@keyframes sheen { 0% { background-position: -40% 0; } 55%,100% { background-position: 150% 0; } }
+
+/* CAPY — cozy portrait NOOK (a warm character lives here) */
+.capy-nook {
+  position: relative; width: 108px; height: 108px; border-radius: var(--r-lg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: radial-gradient(circle at 50% 36%, oklch(0.34 0.05 62), oklch(0.22 0.03 54) 82%);
+  border: 1.5px dashed oklch(0.82 0.15 78 / 0.5);
+  box-shadow: 0 0 26px -6px var(--gold-halo), inset 0 2px 10px oklch(0 0 0 / 0.45), inset 0 0 0 1px oklch(1 0 0 / 0.04);
+  animation: bob 3.4s var(--ease-bounce) infinite;
+}
+.capy-nook::before { content: ""; position: absolute; inset: -8px; border-radius: var(--r-xl); z-index: -1;
+  background: radial-gradient(circle, var(--gold-halo), transparent 70%); opacity: 0.5; }
+.capy-face { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold-bright); }
+.capy-label { font-size: 0.6rem; font-weight: 500; color: var(--ink-dim); }
+.capy-dot { width: 46px; height: 34px; border-radius: 999px 999px 999px 999px / 60% 60% 60% 60%;
+  background: linear-gradient(180deg, oklch(0.72 0.09 64), oklch(0.56 0.09 56));
+  box-shadow: inset 0 2px 2px oklch(1 0 0 / 0.35), 0 3px 6px -2px oklch(0 0 0 / 0.5); position: relative; }
+.capy-dot::before, .capy-dot::after { content: ""; position: absolute; top: -5px; width: 13px; height: 13px; border-radius: 50%;
+  background: linear-gradient(180deg, oklch(0.7 0.09 62), oklch(0.55 0.09 56)); }
+.capy-dot::before { left: 4px; } .capy-dot::after { right: 4px; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* ============================================================
+   ZONE 2 — Balances (cozy vertical cards, centered tokens)
+   ============================================================ */
+.balances { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); }
+
+.bal {
+  --accent: var(--gold); --accent-deep: var(--gold-deep); --accent-halo: var(--gold-halo);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-4);
+  padding: var(--s-6) var(--s-5) var(--s-5); border-radius: var(--r-xl);
+  transition: transform var(--dur) var(--ease-bounce), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.bal--emerald { --accent: var(--emerald); --accent-deep: var(--emerald-deep); --accent-halo: var(--emerald-halo); }
+.bal--gem     { --accent: var(--gem);     --accent-deep: var(--gem-deep);     --accent-halo: var(--gem-halo); }
+.bal:hover { transform: translateY(-8px); border-color: color-mix(in oklch, var(--accent) 50%, var(--line));
+  box-shadow: var(--shadow-lift), 0 0 40px -14px var(--accent-halo); }
+
+/* token seated in a soft glowing well */
+.well {
+  position: relative; width: 104px; height: 104px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 42%, var(--well), oklch(0.16 0.02 50) 88%);
+  box-shadow: inset 0 4px 12px oklch(0.05 0.02 42 / 0.75), inset 0 -2px 2px oklch(1 0 0 / 0.05);
+}
+.well::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, var(--accent-halo), transparent 70%); opacity: 0.7; }
+
+.coin { width: 74px; height: 74px; font-size: 1.7rem; z-index: 1; }
+.bal--emerald .coin {
+  color: var(--emerald-ink);
+  background: radial-gradient(circle at 50% 28%, oklch(0.95 0.06 172), var(--emerald-bright) 24%, var(--emerald) 50%, var(--emerald-deep) 84%, oklch(0.38 0.08 165) 100%);
+  box-shadow: inset 0 3px 4px oklch(1 0 0 / 0.55), inset 0 -6px 11px oklch(0.32 0.07 165 / 0.55), 0 9px 20px -7px oklch(0.06 0.02 45 / 0.85);
+  text-shadow: 0 1px 0 oklch(1 0 0 / 0.4), 0 -1px 1px oklch(0.3 0.07 165 / 0.5);
+}
+.bal--emerald .coin { box-shadow: inset 0 3px 4px oklch(1 0 0 / 0.55), inset 0 -6px 11px oklch(0.32 0.07 165 / 0.55), inset 0 0 0 3px oklch(0.88 0.1 172 / 0.4), 0 9px 20px -7px oklch(0.06 0.02 45 / 0.85); }
+.bal--emerald .coin::before { background: linear-gradient(180deg, var(--emerald-bright), var(--emerald-deep)); }
+
+/* hexagon-cut GEM (purple) */
+.coin--gem {
+  width: 76px; height: 76px; border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
+  background: conic-gradient(from 90deg, var(--gem-bright), var(--gem-deep) 24%, var(--gem) 48%, var(--gem-hi) 60%, var(--gem) 74%, var(--gem-deep) 100%);
+  color: var(--gem-hi); font-size: 1.35rem;
+  filter: drop-shadow(0 8px 16px oklch(0.06 0.02 45 / 0.8));
+  box-shadow: none;
+}
+.coin--gem::before { display: none; }
+.coin--gem::after { content: ""; position: absolute; top: 8%; left: 30%; width: 40%; height: 22%;
+  background: oklch(1 0 0 / 0.4); transform: none; border-radius: 0; clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
+
+.bal-name { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.bal-sub  { font-size: 0.78rem; color: var(--ink-dim); margin-top: -6px; }
+.bal-amount { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 0.95; color: var(--ink); }
+.bal-amount .unit { font-size: 1rem; font-weight: 600; color: var(--accent); margin-left: 5px; }
+
+/* signature: minted honey-gold GC figure (client-requested juicy number) */
+.bal--gold .bal-amount {
+  background: linear-gradient(172deg, var(--gold-hi) 0%, var(--honey) 28%, var(--gold) 58%, var(--gold-deep) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 1px 0 oklch(0.4 0.08 55 / 0.45)) drop-shadow(0 3px 10px var(--gold-halo));
+}
+
+.mcta {
+  width: 100%; margin-top: var(--s-1);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border-radius: var(--r-pill);
+  font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--accent) 44%, transparent);
+  transition: background var(--dur) var(--ease), transform var(--dur-fast) var(--ease-bounce), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.mcta svg { width: 16px; height: 16px; transition: transform var(--dur) var(--ease-bounce); }
+.mcta:hover { background: color-mix(in oklch, var(--accent) 24%, transparent);
+  border-color: color-mix(in oklch, var(--accent) 72%, transparent); box-shadow: 0 0 22px -8px var(--accent-halo); }
+.mcta:hover svg { transform: translateX(4px); }
+.mcta:active { transform: scale(0.96); }
+
+/* ============================================================
+   ZONE 3 — Claim: a 7-day journey trail + free-spins banner
+   ============================================================ */
+.claim { display: flex; flex-direction: column; gap: var(--s-5); }
+.panel { border-radius: var(--r-xl); padding: var(--s-6); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-6); }
+.panel-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+.panel-meta { font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);
+  padding: 6px 13px; border-radius: var(--r-pill); background: oklch(0.30 0.02 55); border: 1px solid var(--line-soft); }
+.panel-meta b { color: var(--gold); }
+
+/* trail */
+.trail { position: relative; }
+.trail-line {
+  position: absolute; top: 50px; left: 7%; right: 7%; height: 0; z-index: 0;
+  border-top: 2px dashed oklch(0.68 0.14 46 / 0.55);
+}
+.trail-days { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, 1fr) 1.35fr; gap: var(--s-3); align-items: start; }
+.tday { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.token-band { height: 100px; display: grid; place-items: center; }
+
+.dtoken { width: 62px; height: 62px; font-size: 1.35rem;
+  transition: transform var(--dur) var(--ease-bounce), box-shadow var(--dur) var(--ease); }
+.dtoken svg { width: 24px; height: 24px; }
+.dlabel { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-dim); }
+.dreward { font-size: 0.84rem; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+
+/* claimed */
+.tday--claimed .dtoken {
+  background: radial-gradient(circle at 50% 30%, oklch(0.5 0.05 60), oklch(0.34 0.04 56));
+  color: var(--emerald-bright); box-shadow: inset 0 2px 4px oklch(1 0 0 / 0.1), inset 0 -3px 6px oklch(0 0 0 / 0.4);
+}
+.tday--claimed .dtoken::before { opacity: 0; }
+.tday--claimed .dtoken::after { display: none; }
+.tday--claimed .dlabel::after { content: " · done"; color: var(--ink-dim); font-weight: 500; text-transform: none; letter-spacing: 0; }
+.tday--claimed .dreward { color: var(--ink-dim); }
+
+/* upcoming */
+.tday--upcoming .dtoken {
+  background: radial-gradient(circle at 50% 30%, var(--raise), oklch(0.24 0.025 54)); color: var(--ink-dim);
+  box-shadow: inset 0 2px 4px oklch(1 0 0 / 0.06), inset 0 -3px 6px oklch(0 0 0 / 0.35);
+}
+.tday--upcoming .dtoken::before { opacity: 0; }
+.tday--upcoming .dtoken::after { display: none; }
+.tday--upcoming .dlabel, .tday--upcoming .dreward { color: oklch(0.72 0.022 72); }
+
+/* today — the dopamine peak */
+.tday--today { }
+.tday--today .token-band { position: relative; }
+.tday--today .token-band::before {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 96px; height: 96px; transform: translate(-50%,-50%);
+  border-radius: 50%; z-index: -1; background: radial-gradient(circle, var(--gold-halo), transparent 68%);
+  animation: bloom 2.6s var(--ease) infinite;
+}
+@keyframes bloom { 0%,100% { opacity: 0.5; transform: translate(-50%,-50%) scale(0.9); } 50% { opacity: 0.95; transform: translate(-50%,-50%) scale(1.12); } }
+.tday--today .dtoken { width: 74px; height: 74px; font-size: 1.6rem; transform: translateY(-2px) scale(1.02);
+  box-shadow: inset 0 3px 4px oklch(1 0 0 / 0.6), inset 0 -6px 11px oklch(0.4 0.09 52 / 0.55), 0 10px 22px -6px oklch(0.06 0.02 45 / 0.85), 0 0 0 4px oklch(0.82 0.16 80 / 0.35); }
+.tday--today .dlabel { color: var(--gold-bright); }
+.tday--today .dreward { color: var(--ink); font-weight: 700; }
+
+.claim-btn {
+  margin-top: 2px; min-height: 44px; padding: 0 22px; border-radius: var(--r-pill);
+  font-family: inherit; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; cursor: pointer;
+  color: var(--gold-ink); position: relative; overflow: hidden; white-space: nowrap;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold-bright) 40%, var(--gold) 70%, var(--gold-deep));
+  border: 1px solid oklch(1 0 0 / 0.3);
+  box-shadow: 0 9px 24px -6px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.6), inset 0 -3px 6px oklch(0.4 0.09 52 / 0.4);
+  transition: transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+.claim-btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+  background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.55), transparent); transform: skewX(-18deg); animation: swipe 3.4s var(--ease) infinite; }
+@keyframes swipe { 0% { left: -60%; } 40%,100% { left: 130%; } }
+.claim-btn:hover { transform: translateY(-3px) scale(1.03); filter: brightness(1.07); box-shadow: 0 16px 32px -6px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.65); }
+.claim-btn:active { transform: translateY(0) scale(0.97); }
+
+/* day 7 — treasure at the end of the trail */
+.tday--treasure .token-band { height: 100px; }
+.dtoken--treasure {
+  width: 92px; height: 92px; border-radius: var(--r-lg); position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(120% 100% at 50% 6%, oklch(0.36 0.10 302 / 0.7), transparent 60%), linear-gradient(180deg, oklch(0.28 0.045 300), oklch(0.20 0.03 296));
+  border: 1.5px solid oklch(0.6 0.14 302 / 0.6);
+  box-shadow: 0 0 34px -8px var(--gem-halo), 0 14px 30px -12px oklch(0.06 0.02 45 / 0.9), inset 0 1px 0 oklch(1 0 0 / 0.12);
+}
+.dtoken--treasure::before { content: ""; position: absolute; top: -40%; left: -40%; width: 55%; height: 180%;
+  background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.16), transparent); transform: skewX(-16deg); animation: swipe 5s var(--ease) infinite; }
+.dtoken--treasure svg { width: 58px; height: 54px; filter: drop-shadow(0 4px 8px oklch(0.05 0.02 45 / 0.7)); }
+.treasure-tag {
+  display: inline-flex; padding: 3px 11px; border-radius: var(--r-pill);
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-ink);
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep)); box-shadow: 0 3px 8px -3px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.5);
+  margin-bottom: 2px;
+}
+.tday--treasure .dlabel { color: var(--gem-hi); }
+.tday--treasure .dreward { color: var(--gold-bright); font-weight: 700; }
+.tday--treasure .dsub { font-size: 0.74rem; color: oklch(0.83 0.04 305); }
+
+/* --- free spins · warm banner --- */
+.spins {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--s-6);
+  padding: var(--s-5) var(--s-6); border-radius: var(--r-xl);
+}
+.spins-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: var(--gold);
+  background: radial-gradient(circle at 50% 35%, oklch(0.82 0.15 80 / 0.24), oklch(0.82 0.15 80 / 0.08));
+  border: 1px solid oklch(0.82 0.155 80 / 0.42); box-shadow: 0 0 24px -8px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.18); }
+.spins-icon svg { width: 30px; height: 30px; }
+.spins-headline { display: flex; flex-direction: column; }
+.spins-count { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+.spins-count .unit { font-size: 1rem; font-weight: 600; color: var(--honey); margin-left: 7px; }
+.spins-label { font-size: 0.85rem; color: var(--ink-muted); margin-top: 4px; }
+
+.timer { text-align: right; padding-right: var(--s-5); border-right: 1px solid var(--line-soft); }
+.timer-label { font-size: 0.74rem; color: var(--ink-dim); margin-bottom: 5px; }
+.timer-clock { display: flex; align-items: center; gap: 6px; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.timer-clock svg { width: 17px; height: 17px; color: var(--amber); }
+.timer-seg { color: var(--gold-deep); font-weight: 500; }
+
+.spin-btn {
+  min-height: 50px; padding: 0 26px; border-radius: var(--r-pill);
+  font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; color: var(--gold-ink);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold-bright) 42%, var(--gold) 72%, var(--gold-deep));
+  border: 1px solid oklch(1 0 0 / 0.28);
+  box-shadow: 0 9px 24px -8px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.6), inset 0 -3px 6px oklch(0.4 0.09 52 / 0.4);
+  transition: transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+.spin-btn:hover { transform: translateY(-3px) scale(1.03); filter: brightness(1.06); box-shadow: 0 16px 32px -8px var(--gold-halo), inset 0 1px 0 oklch(1 0 0 / 0.65); }
+.spin-btn:active { transform: translateY(0) scale(0.97); }
+
+/* ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}
+@media (max-width: 900px) {
+  .spins { grid-template-columns: auto 1fr; row-gap: var(--s-5); }
+  .timer { text-align: left; border-right: 0; padding-right: 0; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ============ ZONE 1 · PROFILE HERO ============ -->
+  <section aria-label="Player profile">
+    <header class="hero card">
+      <div class="avatar mint" aria-hidden="true">PM</div>
+
+      <div class="hero-body">
+        <p class="greeting">Good afternoon,</p>
+        <div class="hero-top">
+          <h1 class="username">playa_mike</h1>
+          <span class="badge badge--vip">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5 5.6.5-4.2 3.7 1.3 5.5L12 19l-5.1 2.7 1.3-5.5L4 12.5l5.6-.5L12 2z"/></svg>
+            Gold VIP
+          </span>
+          <span class="badge badge--verified">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Verified
+          </span>
+        </div>
+        <div class="level-row">
+          <span class="level-tag">Level 24 · <span>68%</span></span>
+          <span class="level-next">32% to Level 25</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Level 24 progress, 68 percent">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- CAPY cozy nook -->
+      <div class="capy-nook" title="Capybara mascot lives here (placeholder)">
+        <div class="capy-dot" aria-hidden="true"></div>
+        <span class="capy-face">CAPY</span>
+        <span class="capy-label">your buddy</span>
+      </div>
+    </header>
+  </section>
+
+  <!-- ============ ZONE 2 · BALANCES ============ -->
+  <section aria-label="Balances">
+    <p class="zone-label">Your balances</p>
+    <div class="balances">
+
+      <!-- Gold Coins -->
+      <article class="bal bal--gold card">
+        <div class="well"><div class="coin mint" aria-hidden="true">G</div></div>
+        <div class="bal-name">Gold Coins</div>
+        <div class="bal-sub">Play for fun</div>
+        <div class="bal-amount">2,450,000</div>
+        <button class="mcta">
+          Get more
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </article>
+
+      <!-- Sweep Coins -->
+      <article class="bal bal--emerald card">
+        <div class="well"><div class="coin mint" aria-hidden="true">S</div></div>
+        <div class="bal-name">Sweep Coins</div>
+        <div class="bal-sub">28.00 redeemable · 14.50 locked</div>
+        <div class="bal-amount">42.50<span class="unit">SC</span></div>
+        <button class="mcta">
+          Redeem
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </article>
+
+      <!-- Sweep Gems (only purple) -->
+      <article class="bal bal--gem card">
+        <div class="well"><div class="coin coin--gem" aria-hidden="true">◆</div></div>
+        <div class="bal-name">Sweep Gems</div>
+        <div class="bal-sub">Premium currency</div>
+        <div class="bal-amount">12<span class="unit">Gems</span></div>
+        <button class="mcta">
+          Open shop
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ ZONE 3 · CLAIM ============ -->
+  <section aria-label="Daily rewards" class="claim">
+    <p class="zone-label">Claim today</p>
+
+    <!-- 7-day journey trail -->
+    <div class="panel card">
+      <div class="panel-head">
+        <h2 class="panel-title">Your 7-day streak</h2>
+        <span class="panel-meta">Day <b>3</b> of 7</span>
+      </div>
+      <div class="trail">
+        <div class="trail-line" aria-hidden="true"></div>
+        <div class="trail-days">
+
+          <div class="tday tday--claimed">
+            <div class="token-band"><div class="dtoken mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div></div>
+            <span class="dlabel">Day 1</span>
+            <span class="dreward">5,000 GC</span>
+          </div>
+
+          <div class="tday tday--claimed">
+            <div class="token-band"><div class="dtoken mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div></div>
+            <span class="dlabel">Day 2</span>
+            <span class="dreward">7,500 GC</span>
+          </div>
+
+          <!-- TODAY -->
+          <div class="tday tday--today" id="today">
+            <div class="token-band"><div class="dtoken mint">+</div></div>
+            <span class="dlabel">Day 3 · today</span>
+            <span class="dreward">10,000 GC + 1 SC</span>
+            <button class="claim-btn" id="claimBtn">Claim reward</button>
+          </div>
+
+          <div class="tday tday--upcoming">
+            <div class="token-band"><div class="dtoken mint">?</div></div>
+            <span class="dlabel">Day 4</span>
+            <span class="dreward">15,000 GC</span>
+          </div>
+
+          <div class="tday tday--upcoming">
+            <div class="token-band"><div class="dtoken mint">?</div></div>
+            <span class="dlabel">Day 5</span>
+            <span class="dreward">20,000 GC</span>
+          </div>
+
+          <div class="tday tday--upcoming">
+            <div class="token-band"><div class="dtoken mint">?</div></div>
+            <span class="dlabel">Day 6</span>
+            <span class="dreward">2 SC</span>
+          </div>
+
+          <!-- Day 7 treasure -->
+          <div class="tday tday--treasure">
+            <div class="token-band">
+              <div class="dtoken--treasure" aria-hidden="true">
+                <svg viewBox="0 0 60 56" fill="none">
+                  <defs>
+                    <linearGradient id="chestGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="0.5" stop-color="#f2b544"/><stop offset="1" stop-color="#b9791f"/></linearGradient>
+                    <linearGradient id="chestLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0bf"/><stop offset="1" stop-color="#e8a836"/></linearGradient>
+                  </defs>
+                  <ellipse cx="30" cy="20" rx="17" ry="7" fill="#ffd873" opacity="0.9"/>
+                  <circle cx="22" cy="18" r="3" fill="#fff0bf"/><circle cx="33" cy="16" r="3.4" fill="#ffe08a"/><circle cx="38" cy="20" r="2.6" fill="#ffdf7a"/>
+                  <rect x="9" y="24" width="42" height="26" rx="4" fill="url(#chestGold)" stroke="#8a5716" stroke-width="1.5"/>
+                  <path d="M9 28a21 12 0 0 1 42 0v2H9Z" fill="url(#chestLid)" stroke="#8a5716" stroke-width="1.5"/>
+                  <rect x="26" y="24" width="8" height="26" fill="#c98a2a" stroke="#8a5716" stroke-width="1"/>
+                  <rect x="27" y="33" width="6" height="8" rx="1.6" fill="#5c3a12"/>
+                  <circle cx="30" cy="36" r="1.6" fill="#ffe08a"/>
+                </svg>
+              </div>
+            </div>
+            <span class="treasure-tag">Grand Prize</span>
+            <span class="dlabel">Day 7</span>
+            <span class="dreward">Mega Jackpot</span>
+            <span class="dsub">3 Gems + 50 SC</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- free spins warm banner -->
+    <div class="spins card">
+      <div class="spins-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg>
+      </div>
+      <div class="spins-headline">
+        <div class="spins-count">15<span class="unit">free spins</span></div>
+        <div class="spins-label">Ready to play now, no wager required</div>
+      </div>
+      <div class="timer">
+        <div class="timer-label">Next 15 unlock in</div>
+        <div class="timer-clock" id="clock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          <span id="hh">08</span><span class="timer-seg">:</span><span id="mm">14</span><span class="timer-seg">:</span><span id="ss">22</span>
+        </div>
+      </div>
+      <button class="spin-btn">Play free spins</button>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+  /* countdown to next free spins */
+  (function () {
+    var hh=document.getElementById('hh'),mm=document.getElementById('mm'),ss=document.getElementById('ss');
+    var remaining=(8*3600)+(14*60)+22;
+    function pad(n){return n<10?'0'+n:''+n;}
+    function tick(){ if(remaining<=0)remaining=0;
+      hh.textContent=pad(Math.floor(remaining/3600)); mm.textContent=pad(Math.floor((remaining%3600)/60)); ss.textContent=pad(remaining%60);
+      if(remaining>0)remaining--; }
+    tick(); setInterval(tick,1000);
+  })();
+
+  /* claim -> claimed */
+  (function () {
+    var btn=document.getElementById('claimBtn'),slot=document.getElementById('today');
+    if(!btn)return;
+    btn.addEventListener('click',function(){
+      slot.classList.remove('tday--today'); slot.classList.add('tday--claimed');
+      slot.querySelector('.dtoken').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+      var lbl=slot.querySelector('.dlabel'); if(lbl)lbl.textContent='Day 3';
+      btn.remove();
+    });
+  })();
+</script>
+</body>
+</html>

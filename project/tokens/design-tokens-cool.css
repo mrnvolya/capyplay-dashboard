@@ -1,0 +1,219 @@
+/* ============================================================================
+   GOLDEN HOUR — Design Tokens · COOL-BASE EXPERIMENT
+   Side-by-side variant of design-tokens.css for a warm-vs-cool base decision.
+   ----------------------------------------------------------------------------
+   ONLY the neutral base/surface/border/air tokens differ from the warm file:
+   they shift from warm (hue ~68-84) to a cool graphite-navy family (hue ~258-262)
+   at slightly lower chroma, so the base reads near-neutral graphite, not "blue".
+   Gold / emerald / purple scales, text, semantics, type, spacing, radii, shadows,
+   motion and layout are IDENTICAL to design-tokens.css.
+   One warm gold ambient wash is kept near the top so the page still feels lit by gold.
+   ========================================================================== */
+
+:root {
+
+  /* ==========================================================================
+     1 · COLOR
+     ========================================================================== */
+
+  /* ---- Base & surface ramp (the ~80%) — COOL graphite-navy ------------------ */
+  --color-bg-sunken:     oklch(0.118 0.010 258);  /* deepest — vignette floor / page edges */
+  --color-bg:            oklch(0.150 0.012 258);   /* surface 0 — page background            */
+  --color-surface-1:     oklch(0.212 0.014 258);   /* surface 1 — cards, panels              */
+  --color-surface-2:     oklch(0.245 0.015 258);   /* surface 2 — day slots, wells, inputs   */
+  --color-surface-3:     oklch(0.315 0.017 260);   /* surface 3 — raised / hover-rest control */
+
+  /* Lit top edges */
+  --color-surface-1-lit: oklch(0.258 0.016 260);
+  --color-surface-2-lit: oklch(0.285 0.017 260);
+
+  /* Recessed fill */
+  --color-track:         oklch(0.185 0.010 258);
+
+  /* Material primitive — pure white for speculars / inset sheens (apply alpha via color-mix) */
+  --color-highlight:     oklch(1 0 0);
+
+  /* Light surface — speech bubbles / callouts that carry DARK text on the dark theme */
+  --color-bubble:        oklch(0.95 0.012 85);
+
+  /* State surfaces (gold / gem accent states — identical to warm file) */
+  --color-claimable-top:    oklch(0.34 0.060 84);
+  --color-claimable-bottom: oklch(0.25 0.035 78);
+  --color-treasure-top:     oklch(0.27 0.040 300);
+  --color-treasure-bottom:  oklch(0.20 0.025 296);
+  --color-gem-soft:         oklch(0.83 0.040 305);
+
+  /* Capybara mascot placeholder fur */
+  --color-capy-fur:        oklch(0.66 0.06 62);
+  --color-capy-fur-light:  oklch(0.72 0.06 66);
+  --color-capy-fur-dark:   oklch(0.56 0.06 60);
+
+  /* Borders & rim light — COOL */
+  --color-border:        oklch(0.42 0.018 260 / 0.55);
+  --color-border-rim:    oklch(0.62 0.024 262 / 0.55);
+  --color-border-soft:   oklch(0.40 0.014 260 / 0.28);
+
+  /* Ambient atmosphere — keep ONE warm gold wash up top (page still lit by gold);
+     the secondary wash goes cool, the faint purple wash stays. */
+  --color-air-amber:      oklch(0.42 0.09 82 / 0.55);    /* WARM gold top wash — kept on purpose */
+  --color-air-amber-soft: oklch(0.32 0.045 260 / 0.28);  /* cool graphite glow (repurposed)      */
+  --color-air-purple:     oklch(0.36 0.10 300 / 0.16);
+  --gradient-page:
+    radial-gradient(150% 62% at 50% -22%, var(--color-air-amber) 0%, transparent 52%),
+    radial-gradient(52% 44% at 20% 86%, var(--color-air-amber-soft) 0%, transparent 62%),
+    radial-gradient(46% 40% at 88% 22%, var(--color-air-purple) 0%, transparent 60%);
+
+  /* ---- Gold · primary accent + win colour (the ~15%) — IDENTICAL ------------ */
+  --color-gold-highlight: oklch(0.98 0.06 96);
+  --color-gold-bright:    oklch(0.92 0.14 93);
+  --color-gold:           oklch(0.83 0.155 87);
+  --color-gold-deep:      oklch(0.63 0.13 65);
+  --color-gold-shadow:    oklch(0.45 0.10 55);
+  --color-gold-ink:       oklch(0.25 0.06 64);
+  --color-gold-halo:      oklch(0.83 0.17 87 / 0.55);
+
+  /* ---- Emerald · Sweep Coins — IDENTICAL ------------------------------------ */
+  --color-emerald-bright: oklch(0.90 0.11 170);
+  --color-emerald:        oklch(0.80 0.14 168);
+  --color-emerald-deep:   oklch(0.52 0.11 165);
+  --color-emerald-ink:    oklch(0.22 0.05 168);
+  --color-emerald-halo:   oklch(0.80 0.14 168 / 0.45);
+
+  /* ---- Purple · Sweep Gems + top-tier reward ONLY — IDENTICAL --------------- */
+  --color-gem-highlight:  oklch(0.92 0.08 308);
+  --color-gem-bright:     oklch(0.80 0.15 306);
+  --color-gem:            oklch(0.68 0.16 302);
+  --color-gem-deep:       oklch(0.44 0.15 298);
+  --color-gem-halo:       oklch(0.68 0.18 302 / 0.50);
+
+  /* ---- Semantic state ------------------------------------------------------- */
+  --color-success:        var(--color-emerald);
+  --color-success-ink:    var(--color-emerald-ink);
+  --color-warning:        oklch(0.80 0.15 66);
+  --color-warning-ink:    oklch(0.26 0.06 60);
+  --color-danger:         oklch(0.64 0.19 27);
+  --color-danger-ink:     oklch(0.98 0.02 27);
+  --color-claimable:      var(--color-gold);
+  --color-locked:         var(--color-surface-2);
+  --color-locked-ink:     var(--color-text-muted);
+  --color-disabled:       var(--color-surface-2);
+  --color-disabled-ink:   oklch(0.55 0.014 260);   /* cool neutral to match the base */
+
+  /* ---- Text · on the dark base (IDENTICAL warm-white — reads neutral on cool) */
+  --color-text-primary:   oklch(0.97 0.008 90);
+  --color-text-secondary: oklch(0.80 0.016 84);
+  --color-text-muted:     oklch(0.70 0.018 82);
+
+  /* ---- Currency semantic tokens --------------------------------------------- */
+  --color-gc:    var(--color-gold);
+  --color-sc:    var(--color-emerald);
+  --color-gems:  var(--color-gem);
+
+  /* Whisper-quiet per-currency surface washes */
+  --color-tint-gc:   color-mix(in oklch, var(--color-gold) 6%, transparent);
+  --color-tint-sc:   color-mix(in oklch, var(--color-emerald) 6%, transparent);
+  --color-tint-gems: color-mix(in oklch, var(--color-gem) 6%, transparent);
+
+  /* ---- Material gradients (composites; auto-adopt the cool surfaces above) --- */
+  --gradient-surface-card: linear-gradient(180deg, var(--color-surface-1-lit) 0%, var(--color-surface-1) 62%);
+  --gradient-surface-slot: linear-gradient(180deg, var(--color-surface-2-lit) 0%, var(--color-surface-2) 66%);
+  --gradient-gold-fill:    linear-gradient(180deg, var(--color-gold-bright), var(--color-gold) 55%, var(--color-gold-deep));
+  --gradient-emerald-fill: linear-gradient(180deg, var(--color-emerald-bright), var(--color-emerald) 55%, var(--color-emerald-deep));
+  --gradient-gold-cta:     linear-gradient(180deg, var(--color-gold-highlight), var(--color-gold-bright) 40%, var(--color-gold) 70%, var(--color-gold-deep));
+  --gradient-gold-mint:    radial-gradient(circle at 50% 30%, var(--color-gold-highlight), var(--color-gold-bright) 26%, var(--color-gold) 50%, var(--color-gold-deep) 82%, var(--color-gold-shadow) 100%);
+  --gradient-emerald-mint: radial-gradient(circle at 50% 30%, var(--color-emerald-bright), var(--color-emerald) 50%, var(--color-emerald-deep) 100%);
+  --gradient-gem-mint:     conic-gradient(from 45deg, var(--color-gem-bright), var(--color-gem-deep) 25%, var(--color-gem) 50%, var(--color-gem-highlight) 62%, var(--color-gem) 75%, var(--color-gem-deep) 100%);
+  --gradient-claimable-slot: linear-gradient(180deg, var(--color-claimable-top), var(--color-claimable-bottom));
+  --gradient-treasure:       radial-gradient(120% 90% at 50% 8%, color-mix(in oklch, var(--color-gem) 42%, transparent), transparent 62%),
+                             linear-gradient(180deg, var(--color-treasure-top), var(--color-treasure-bottom));
+
+
+  /* ==========================================================================
+     2 · TYPOGRAPHY — IDENTICAL
+     ========================================================================== */
+  --font-family-base: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-feature-numeric: "tnum" 1;
+  --font-size-micro:   0.6875rem;  /* 11px — HARD FLOOR, do not go smaller */
+  --font-size-caption: 0.75rem;    /* 12px  (was 13px) */
+  --font-size-body:    0.875rem;   /* 14px — HARD FLOOR for body text (was 15px) */
+  --font-size-h2:      1rem;       /* 16px  (unchanged) */
+  --font-size-h1:      1.3125rem;  /* 21px  (was 24px) */
+  --font-size-display: 1.75rem;    /* 28px  (was 32px) — juicy via weight + gold treatment, not raw size */
+  --line-height-display: 1.1;
+  --line-height-heading: 1.2;
+  --line-height-ui:      1.3;
+  --line-height-body:    1.5;
+  --tracking-display: -0.03em;
+  --tracking-heading: -0.02em;
+  --tracking-normal:   0em;
+  --tracking-eyebrow:  0.14em;
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+  --gradient-number-gold:
+    linear-gradient(172deg,
+      var(--color-gold-highlight) 0%,
+      var(--color-gold-bright) 32%,
+      var(--color-gold) 58%,
+      var(--color-gold-deep) 100%);
+  --filter-number-emboss:
+    drop-shadow(0 1px 0 oklch(0.40 0.08 58 / 0.45))
+    drop-shadow(0 2px 8px var(--color-gold-halo));
+
+
+  /* ==========================================================================
+     3 · SPACING — IDENTICAL
+     ========================================================================== */
+  --space-1:  4px;  --space-2:  8px;  --space-3: 12px; --space-4: 16px;
+  --space-4h: 20px; /* half-step (on the 4px grid) — tightened card inner padding */
+  --space-5: 24px;  --space-6: 32px;  --space-7: 48px; --space-8: 64px;
+
+
+  /* ==========================================================================
+     4 · RADII — IDENTICAL
+     ========================================================================== */
+  --radius-sm:   8px; --radius-md:  14px; --radius-lg:  20px; --radius-xl:  28px; --radius-pill: 999px;
+
+
+  /* ==========================================================================
+     5 · SHADOWS & GLOWS — IDENTICAL (near-black shadows read neutral on any base)
+     ========================================================================== */
+  --highlight-inset-top: inset 0 1px 0 oklch(1 0 0 / 0.06);
+  --shadow-inset: inset 0 2px 5px oklch(0.05 0.02 60 / 0.70);
+  --shadow-card:
+    0 1px 0 oklch(1 0 0 / 0.05) inset,
+    0 2px 6px oklch(0.05 0.02 65 / 0.55),
+    0 20px 46px -22px oklch(0.03 0.01 60 / 0.95);
+  --shadow-lift:
+    0 1px 0 oklch(1 0 0 / 0.08) inset,
+    0 6px 14px oklch(0.05 0.02 65 / 0.55),
+    0 34px 60px -26px oklch(0.02 0.01 60 / 0.98);
+  --glow-claimable:
+    0 0 0 1px var(--color-gold-halo),
+    0 0 40px -6px var(--color-gold-halo);
+  --glow-cta: 0 8px 22px -6px var(--color-gold-halo);
+  --glow-gold-soft:    0 0 34px -14px var(--color-gold-halo);
+  --glow-emerald-soft: 0 0 34px -14px var(--color-emerald-halo);
+  --glow-gem-soft:     0 0 34px -14px var(--color-gem-halo);
+
+
+  /* ==========================================================================
+     6 · MOTION — IDENTICAL
+     ========================================================================== */
+  --duration-instant: 90ms;
+  --duration-fast:   140ms;
+  --duration-base:   230ms;
+  --duration-slow:   480ms;
+  --ease-out:       cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in:        cubic-bezier(0.40, 0, 1, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+
+  /* ==========================================================================
+     7 · LAYOUT — IDENTICAL
+     ========================================================================== */
+  --layout-page-w:    1440px;
+  --layout-topbar-h:  56px;
+  --layout-sidebar-w: 232px;
+}

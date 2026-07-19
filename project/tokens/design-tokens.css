@@ -1,0 +1,286 @@
+/* ============================================================================
+   GOLDEN HOUR — Design Tokens
+   Single source of truth for the Sweepstakes Casino dashboard + Figma kit.
+   Extracted and rationalized from: explorations/a1-golden-classic.
+   ----------------------------------------------------------------------------
+   THE SYSTEM
+   "Golden Hour" is a warm, expensive-celebratory dark theme. The mood is a
+   premium lounge at dusk: a deep warm near-black base lit from above, gold as
+   the one hero accent and the colour of winning, and purple held back for
+   genuine premium moments only.
+
+   THE 80 / 15 / 5 RATIO (surface / gold / purple):
+     ~80%  warm near-black base + layered surfaces        (--color-bg, surface-*)
+     ~15%  gold — primary accent, CTAs, wins, glow          (--color-gold-*)
+     ~5%   purple — Sweep Gems & the single top-tier reward  (--color-gem-*)
+   Emerald is a functional currency colour (Sweep Coins = redeemable cash);
+   it is used only where that currency appears, so it sits outside the ratio.
+
+   CONVENTIONS
+   - Colour space is OKLCH throughout (perceptually even lightness ramps).
+   - Tokens are named by ROLE, never by value (--color-gold, not --gold-e8b923).
+   - Text-colour comments carry ESTIMATED WCAG contrast ratios (AA = 4.5:1 body
+     / 3:1 large; AAA = 7:1). These are NOT yet verified against this file's own
+     surfaces — measure and correct them during the accessibility pass (see the
+     Accessibility debt note in docs/todo.md).
+   - Radii / spacing / motion each follow one consistent scale.
+   ========================================================================== */
+
+:root {
+
+  /* ==========================================================================
+     1 · COLOR
+     ========================================================================== */
+
+  /* ---- Base & surface ramp (the ~80%) ---------------------------------------
+     Elevation reads brighter as it rises. bg-sunken is the vignette floor that
+     everything sits above; surface-3 is the highest resting control. */
+  --color-bg-sunken:     oklch(0.118 0.012 68);   /* deepest — vignette floor / page edges */
+  --color-bg:            oklch(0.150 0.014 72);    /* surface 0 — page background            */
+  --color-surface-1:     oklch(0.212 0.017 74);    /* surface 1 — cards, panels              */
+  --color-surface-2:     oklch(0.245 0.018 74);    /* surface 2 — day slots, wells, inputs   */
+  --color-surface-3:     oklch(0.315 0.021 76);    /* surface 3 — raised / hover-rest control */
+
+  /* Lit top edges — pair each with its base tone for the top-lit card gradient:
+     background: linear-gradient(180deg, <lit> 0%, <base> 66%); */
+  --color-surface-1-lit: oklch(0.258 0.021 78);
+  --color-surface-2-lit: oklch(0.285 0.021 78);
+
+  /* Recessed fill — sits BELOW surface-0; for progress / timer tracks & wells */
+  --color-track:         oklch(0.185 0.012 72);
+
+  /* Material primitive — pure white for speculars / inset sheens (apply alpha via color-mix) */
+  --color-highlight:     oklch(1 0 0);
+
+  /* Light surface — speech bubbles / callouts that carry DARK text on the dark theme */
+  --color-bubble:        oklch(0.95 0.012 85);
+
+  /* State surfaces (extracted from a1's slot states) */
+  --color-claimable-top:    oklch(0.34 0.060 84);   /* day-3 "claim me" slot — top of glow gradient */
+  --color-claimable-bottom: oklch(0.25 0.035 78);
+  --color-treasure-top:     oklch(0.27 0.040 300);  /* day-7 treasure slot — dark gem-tinted        */
+  --color-treasure-bottom:  oklch(0.20 0.025 296);
+  --color-gem-soft:         oklch(0.83 0.040 305);  /* muted gem tint — treasure sub-labels          */
+
+  /* Capybara mascot placeholder fur — replace when real mascot art lands */
+  --color-capy-fur:        oklch(0.66 0.06 62);
+  --color-capy-fur-light:  oklch(0.72 0.06 66);
+  --color-capy-fur-dark:   oklch(0.56 0.06 60);
+
+  /* Borders & rim light */
+  --color-border:        oklch(0.42 0.025 80 / 0.55);  /* default hairline               */
+  --color-border-rim:    oklch(0.62 0.035 84 / 0.55);  /* bright rim-light on card top edge */
+  --color-border-soft:   oklch(0.40 0.020 78 / 0.28);  /* faint divider inside cards        */
+
+  /* Ambient atmosphere — warm light washed across the page background.
+     The purple wash is the only ambient purple and is intentionally very faint. */
+  --color-air-amber:      oklch(0.42 0.09 82 / 0.55);
+  --color-air-amber-soft: oklch(0.34 0.07 78 / 0.30);
+  --color-air-purple:     oklch(0.36 0.10 300 / 0.16);
+  /* Composite page wash (apply to body background-image): */
+  --gradient-page:
+    radial-gradient(150% 62% at 50% -22%, var(--color-air-amber) 0%, transparent 52%),
+    radial-gradient(52% 44% at 20% 86%, var(--color-air-amber-soft) 0%, transparent 62%),
+    radial-gradient(46% 40% at 88% 22%, var(--color-air-purple) 0%, transparent 60%);
+
+  /* ---- Gold · primary accent + win colour (the ~15%) ------------------------
+     One rationalized ramp: highlight → bright → base → deep → shadow, plus an
+     ink for text-on-gold and a translucent halo for glows/rings. */
+  --color-gold-highlight: oklch(0.98 0.06 96);         /* specular hit on minted props        */
+  --color-gold-bright:    oklch(0.92 0.14 93);         /* hover / brightest step              */
+  --color-gold:           oklch(0.83 0.155 87);        /* PRIMARY — the hero accent           */
+  --color-gold-deep:      oklch(0.63 0.13 65);         /* gradient floor / pressed            */
+  --color-gold-shadow:    oklch(0.45 0.10 55);         /* emboss / inner shadow on gold fills */
+  --color-gold-ink:       oklch(0.25 0.06 64);         /* text/icon ON gold — ~8:1 on --color-gold */
+  --color-gold-halo:      oklch(0.83 0.17 87 / 0.55);  /* translucent — glows, rings, sheen   */
+
+  /* ---- Emerald · Sweep Coins (redeemable cash value) ------------------------ */
+  --color-emerald-bright: oklch(0.90 0.11 170);
+  --color-emerald:        oklch(0.80 0.14 168);        /* base                                */
+  --color-emerald-deep:   oklch(0.52 0.11 165);        /* gradient floor                      */
+  --color-emerald-ink:    oklch(0.22 0.05 168);        /* text ON emerald — ~8:1              */
+  --color-emerald-halo:   oklch(0.80 0.14 168 / 0.45);
+
+  /* ---- Purple · Sweep Gems + top-tier reward ONLY (the ~5%) -----------------
+     Do not use purple for general accents. Text on a gem fill is LIGHT
+     (use --color-gem-highlight or --color-text-primary), never --color-gem-ink. */
+  --color-gem-highlight:  oklch(0.92 0.08 308);        /* light text/icon on gem, specular    */
+  --color-gem-bright:     oklch(0.80 0.15 306);        /* hover / facet highlight             */
+  --color-gem:            oklch(0.68 0.16 302);        /* base                                */
+  --color-gem-deep:       oklch(0.44 0.15 298);        /* gradient floor / shadow             */
+  --color-gem-halo:       oklch(0.68 0.18 302 / 0.50);
+
+  /* ---- Semantic state ------------------------------------------------------- */
+  --color-success:        var(--color-emerald);        /* success == the cash/win green       */
+  --color-success-ink:    var(--color-emerald-ink);
+  --color-warning:        oklch(0.80 0.15 66);         /* warm amber, in-family               */
+  --color-warning-ink:    oklch(0.26 0.06 60);
+  --color-danger:         oklch(0.64 0.19 27);         /* warm red, in-family                 */
+  --color-danger-ink:     oklch(0.98 0.02 27);
+  --color-claimable:      var(--color-gold);           /* "claim me" — pair with --glow-claimable */
+  --color-locked:         var(--color-surface-2);      /* locked slot fill                    */
+  --color-locked-ink:     var(--color-text-muted);     /* locked label                        */
+  --color-disabled:       var(--color-surface-2);      /* disabled control fill               */
+  --color-disabled-ink:   oklch(0.55 0.015 78);        /* disabled label (WCAG-exempt state)  */
+
+  /* ---- Text · on the dark base ---------------------------------------------
+     Ratios below are ESTIMATES pending the accessibility pass — re-measure
+     against real rendered surfaces before shipping (esp. -muted on surface-2/3). */
+  --color-text-primary:   oklch(0.97 0.008 90);  /* ~15:1 on --color-bg, ~11:1 on --color-surface-1 (AAA) */
+  --color-text-secondary: oklch(0.80 0.016 84);  /* ~9:1 on --color-surface-1 (AAA)                       */
+  --color-text-muted:     oklch(0.70 0.018 82);  /* ~6:1 on --color-surface-2, ~7:1 on --color-surface-1
+                                                     (AA). Do not place on --color-surface-3.             */
+
+  /* ---- Currency semantic tokens (map the scales to product meaning) --------- */
+  --color-gc:    var(--color-gold);      /* Gold Coins  — play-for-fun currency          */
+  --color-sc:    var(--color-emerald);   /* Sweep Coins — redeemable cash value           */
+  --color-gems:  var(--color-gem);       /* Sweep Gems  — premium currency                */
+
+  /* Whisper-quiet per-currency surface washes — layer OVER --gradient-surface-card.
+     Kept at ~6% so the 80/15/5 discipline holds (a hint of hue, not a coloured card). */
+  --color-tint-gc:   color-mix(in oklch, var(--color-gold) 6%, transparent);
+  --color-tint-sc:   color-mix(in oklch, var(--color-emerald) 6%, transparent);
+  --color-tint-gems: color-mix(in oklch, var(--color-gem) 6%, transparent);
+
+  /* ---- Material gradients (composites of the scales above; reused across UI) - */
+  --gradient-surface-card: linear-gradient(180deg, var(--color-surface-1-lit) 0%, var(--color-surface-1) 62%);
+  --gradient-surface-slot: linear-gradient(180deg, var(--color-surface-2-lit) 0%, var(--color-surface-2) 66%);
+  --gradient-gold-fill:    linear-gradient(180deg, var(--color-gold-bright), var(--color-gold) 55%, var(--color-gold-deep));                                   /* badges, chips, small CTAs */
+  --gradient-emerald-fill: linear-gradient(180deg, var(--color-emerald-bright), var(--color-emerald) 55%, var(--color-emerald-deep));                          /* SC progress / redeemable bar */
+  --gradient-gold-cta:     linear-gradient(180deg, var(--color-gold-highlight), var(--color-gold-bright) 40%, var(--color-gold) 70%, var(--color-gold-deep));  /* primary claim / spin CTA  */
+  --gradient-gold-mint:    radial-gradient(circle at 50% 30%, var(--color-gold-highlight), var(--color-gold-bright) 26%, var(--color-gold) 50%, var(--color-gold-deep) 82%, var(--color-gold-shadow) 100%);
+  --gradient-emerald-mint: radial-gradient(circle at 50% 30%, var(--color-emerald-bright), var(--color-emerald) 50%, var(--color-emerald-deep) 100%);
+  --gradient-gem-mint:     conic-gradient(from 45deg, var(--color-gem-bright), var(--color-gem-deep) 25%, var(--color-gem) 50%, var(--color-gem-highlight) 62%, var(--color-gem) 75%, var(--color-gem-deep) 100%);
+  --gradient-claimable-slot: linear-gradient(180deg, var(--color-claimable-top), var(--color-claimable-bottom));                                   /* day-3 today slot */
+  --gradient-treasure:       radial-gradient(120% 90% at 50% 8%, color-mix(in oklch, var(--color-gem) 42%, transparent), transparent 62%),
+                             linear-gradient(180deg, var(--color-treasure-top), var(--color-treasure-bottom));                                     /* day-7 treasure slot */
+
+
+  /* ==========================================================================
+     2 · TYPOGRAPHY
+     One family carries the whole product UI (headings, labels, data).
+     ========================================================================== */
+
+  --font-family-base: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-feature-numeric: "tnum" 1;      /* tabular numerals — aligns balance figures */
+
+  /* Type scale — px shown @ 16px root. Fixed rem scale (product UI, not fluid). */
+  --font-size-micro:   0.6875rem;  /* 11px — eyebrows, day labels, meta            */
+  --font-size-caption: 0.8125rem;  /* 13px — sub-text, badges, rewards             */
+  --font-size-body:    0.9375rem;  /* 15px — default body / UI text                */
+  --font-size-h2:      1.125rem;   /* 18px — panel titles                          */
+  --font-size-h1:      1.75rem;    /* 28px — username, section stats               */
+  --font-size-display: 2.375rem;   /* 38px — balance figures, the celebratory hero */
+
+  /* Line heights */
+  --line-height-display: 1.05;   /* big numbers                */
+  --line-height-heading: 1.15;   /* h1 / h2                    */
+  --line-height-ui:      1.3;    /* micro / caption, compact   */
+  --line-height-body:    1.5;    /* running text               */
+
+  /* Letter spacing */
+  --tracking-display: -0.03em;   /* tighten large numbers      */
+  --tracking-heading: -0.02em;   /* headings                   */
+  --tracking-normal:   0em;
+  --tracking-eyebrow:  0.14em;   /* uppercase micro labels     */
+
+  /* Weights (Space Grotesk 400–700) */
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;   /* labels, badges             */
+  --font-weight-bold:     700;   /* numbers, headings, CTAs    */
+
+  /* Special · the "juicy number" balance treatment (hero Gold Coins figure).
+     RECIPE: set background:var(--gradient-number-gold); background-clip:text;
+     -webkit-text-fill-color:transparent; color:transparent;
+     filter:var(--filter-number-emboss);
+     Reserve for the single headline GC balance — not every number. */
+  --gradient-number-gold:
+    linear-gradient(172deg,
+      var(--color-gold-highlight) 0%,
+      var(--color-gold-bright) 32%,
+      var(--color-gold) 58%,
+      var(--color-gold-deep) 100%);
+  --filter-number-emboss:
+    drop-shadow(0 1px 0 oklch(0.40 0.08 58 / 0.45))
+    drop-shadow(0 2px 8px var(--color-gold-halo));
+
+
+  /* ==========================================================================
+     3 · SPACING — 4px base, 8px grid (with 4 / 12 half-steps)
+     ========================================================================== */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+
+  /* ==========================================================================
+     4 · RADII — one soft, consistent scale
+     ========================================================================== */
+  --radius-sm:   8px;    /* chips, small inputs                */
+  --radius-md:  14px;    /* day slots, inner tiles             */
+  --radius-lg:  20px;    /* balance / claim cards              */
+  --radius-xl:  28px;    /* hero + large panels                */
+  --radius-pill: 999px;  /* buttons, badges, progress bar      */
+
+
+  /* ==========================================================================
+     5 · SHADOWS & GLOWS — warm-tinted elevation + the signature gold glow
+     ========================================================================== */
+
+  /* Top inner highlight — sits on lit card surfaces */
+  --highlight-inset-top: inset 0 1px 0 oklch(1 0 0 / 0.06);
+
+  /* Recessed inset — for progress / timer tracks & wells (pairs with --color-track) */
+  --shadow-inset: inset 0 2px 5px oklch(0.05 0.02 60 / 0.70);
+
+  /* Elevation */
+  --shadow-card:
+    0 1px 0 oklch(1 0 0 / 0.05) inset,
+    0 2px 6px oklch(0.05 0.02 65 / 0.55),
+    0 20px 46px -22px oklch(0.03 0.01 60 / 0.95);
+  --shadow-lift:                                    /* hover / raised */
+    0 1px 0 oklch(1 0 0 / 0.08) inset,
+    0 6px 14px oklch(0.05 0.02 65 / 0.55),
+    0 34px 60px -26px oklch(0.02 0.01 60 / 0.98);
+
+  /* Signature "claim me" glow — the brightest moment on the page (day-3 slot) */
+  --glow-claimable:
+    0 0 0 1px var(--color-gold-halo),
+    0 0 40px -6px var(--color-gold-halo);
+  /* Gold CTA lift-glow (claim / spin buttons) */
+  --glow-cta: 0 8px 22px -6px var(--color-gold-halo);
+
+  /* Accent hover glows for cards — matched to each currency */
+  --glow-gold-soft:    0 0 34px -14px var(--color-gold-halo);
+  --glow-emerald-soft: 0 0 34px -14px var(--color-emerald-halo);
+  --glow-gem-soft:     0 0 34px -14px var(--color-gem-halo);
+
+
+  /* ==========================================================================
+     6 · MOTION — duration steps + named easing curves
+     a1 uses --ease-out for both hover and claim; --ease-overshoot is reserved
+     for celebratory / playful moments (the Golden-Warm variant), not a1 base.
+     ========================================================================== */
+  --duration-instant: 90ms;    /* presses, tiny state flips        */
+  --duration-fast:   140ms;    /* hovers, micro-interactions       */
+  --duration-base:   230ms;    /* default transitions, card lift   */
+  --duration-slow:   480ms;    /* larger reveals, glow breathes    */
+
+  --ease-out:       cubic-bezier(0.22, 1, 0.36, 1);     /* out-expo — entrances, hover, claim */
+  --ease-in:        cubic-bezier(0.40, 0, 1, 1);        /* exits                              */
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);  /* playful bounce — reserved          */
+
+
+  /* ==========================================================================
+     7 · LAYOUT — structural dimensions for the full desktop page
+     ========================================================================== */
+  --layout-page-w:    1440px;   /* desktop canvas width       */
+  --layout-topbar-h:  64px;     /* sticky top bar height      */
+  --layout-sidebar-w: 232px;    /* left nav rail width        */
+}
